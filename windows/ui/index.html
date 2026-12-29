@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TC1 · Bauteiltester</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="app.css">
+<main>
+ <header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4.5 18L18 9l2 3h2"/></svg><strong>labboard</strong><span>TC1</span></div>
+  <span id="status" role="status">Suche läuft</span>
+  <button id="info" aria-label="Hilfe und Lizenzen" title="Hilfe und Lizenzen">?</button>
+  <button id="demo">Demo</button>
+  <button id="toggle">Trennen</button>
+ </header>
+ <div id="warning" role="alert" hidden></div>
+ <div class="grid">
+  <section class="reading">
+   <div class="row"><span id="source">Messung</span><button hidden id="follow">Zur aktuellen Messung</button></div>
+   <h1 id="component">Bauteiltester</h1>
+   <div id="mainValue" role="status">–</div>
+   <div id="extra"></div>
+   <div id="units" role="group" aria-label="Anzeigeeinheit"></div>
+   <div id="nominal"></div>
+   <div class="wiring">
+    <div class="row"><h2>Prüfkontakte</h2><span id="pinout"></span></div>
+    <svg id="circuit" aria-hidden="true" viewBox="0 0 600 70" preserveAspectRatio="none" hidden></svg>
+    <div id="pins"></div>
+   </div>
+   <p id="hint">Schalte den umgebauten TC1 ein.</p>
+  </section>
+  <section class="history">
+   <div class="row"><h2>Verlauf <span id="count">0</span></h2><button id="clear" disabled>Leeren</button></div>
+   <div id="list"><p>Hier erscheinen deine Messungen.</p></div>
+   <div class="archive">
+    <label for="note">Notiz zur Messreihe</label>
+    <input id="note" type="text" maxlength="96" placeholder="z. B. Widerstände für den Eingang" autocomplete="off">
+    <div class="actions">
+     <select id="format" aria-label="Dateiformat"><option>JSON</option><option>CSV</option></select>
+     <button id="save" class="primary" disabled>Speichern …</button>
+    </div>
+    <div id="msg" role="status"></div>
+   </div>
+  </section>
+ </div>
+</main>
+<dialog id="help">
+ <div class="row"><h2>LabBoard TC1 · 1.0.0</h2><button id="dismiss" aria-label="Schließen">Schließen</button></div>
+ <p>Schalte Bluetooth in Windows ein und starte den umgebauten TC1. Die App verbindet sich mit dem ersten passenden Empfänger in Reichweite. Eine Kopplung ist nicht erforderlich.</p>
+ <p>Bei Verbindungsproblemen andere TC1-Ansichten schließen und nur einen Empfänger einschalten. Das Originalgerät braucht den C3 und die angepasste Firmware.</p>
+ <p>Ein Klick im Verlauf hält die Anzeige fest. Die Messreihe läuft weiter. CSV enthält Werte in Basiseinheiten. JSON enthält auch die Originaldaten. Die Uhrzeit zeigt den Empfang am PC.</p>
+ <p>Die Messreihe bleibt bis zum Schließen im Arbeitsspeicher. Speichere sie vorher über „Speichern …“.</p>
+ <details><summary>Lizenzhinweise</summary><pre id="licenses"></pre></details>
+</dialog>
+<script src="protocol.js"></script>
+<script src="app.js"></script>
+</html>
