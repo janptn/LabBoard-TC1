@@ -7,6 +7,7 @@
 #include <WebView2.h>
 #include <atomic>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -25,7 +26,32 @@ ComPtr<ICoreWebView2> page;
 ComPtr<ICoreWebView2Controller> controller;
 bool demo = false, test = false, check = false, ready = false;
 std::wstring pending;
+std::filesystem::path languageFile;
+bool german = false;
 int resultCode = 0;
+
+bool readGerman(const std::filesystem::path& path){
+    std::ifstream input(path, std::ios::binary);
+    char code[3]{};
+    input.read(code, sizeof(code));
+    return input.gcount()==2 && code[0]=='d' && code[1]=='e';
+}
+
+bool writeLanguage(const std::filesystem::path& path, bool de){
+    std::ofstream output(path, std::ios::binary|std::ios::trunc);
+    output << (de ? "de" : "en");
+    output.close();
+    return output.good();
+}
+
+bool testLanguage(const std::filesystem::path& dir){
+    // Test both preferences without changing the user's selection.
+    wchar_t path[MAX_PATH]{};
+    if(!GetTempFileNameW(dir.c_str(),L"tc1",0,path))return false;
+    bool ok=!readGerman(path) && writeLanguage(path,true) && readGerman(path)
+        && writeLanguage(path,false) && !readGerman(path);
+    return DeleteFileW(path) && ok;
+}
 
 std::wstring content(){
     auto resource = FindResourceW(nullptr, MAKEINTRESOURCEW(101), RT_RCDATA);
@@ -63,7 +89,10 @@ void save(HWND hwnd){
         now.wYear,now.wMonth,now.wDay,now.wHour,now.wMinute,now.wSecond,csv?L"csv":L"json");
     OPENFILENAMEW dialog{sizeof(dialog)};
     dialog.hwndOwner=hwnd;
-    dialog.lpstrFilter=csv?L"CSV-Tabelle (*.csv)\0*.csv\0":L"JSON-Messreihe (*.json)\0*.json\0";
+    dialog.lpstrTitle=german?L"Messreihe speichern":L"Save readings";
+    dialog.lpstrFilter=csv
+        ? (german?L"CSV-Tabelle (*.csv)\0*.csv\0":L"CSV table (*.csv)\0*.csv\0")
+        : (german?L"JSON-Messreihe (*.json)\0*.json\0":L"JSON readings (*.json)\0*.json\0");
     dialog.lpstrFile=path;
     dialog.nMaxFile=static_cast<DWORD>(std::size(path));
     dialog.lpstrDefExt=csv?L"csv":L"json";
@@ -96,7 +125,11 @@ HRESULT receive(ICoreWebView2*,ICoreWebView2WebMessageReceivedEventArgs* args){
     CoTaskMemFree(raw);
     if(message==L"ready"&&!ready){
         ready=true;
-        send(test?L"ready test":check?L"ready check":demo?L"ready demo":L"ready live");
+        std::wstring mode=test?L"ready test":check?L"ready check":demo?L"ready demo":L"ready live";
+        send(mode+(german?L" de":L" en"));
+    }else if(!test && (message==L"language en" || message==L"language de")){
+        german=message==L"language de";
+        if(!writeLanguage(languageFile,german))send(L"language-error");
     }else if(check && message==L"checked notify"){
         resultCode=0;
         PostMessageW(target.load(),finish,0,0);
@@ -162,6 +195,10 @@ void launch(HWND hwnd){
     std::error_code error;
     std::filesystem::create_directories(dir,error);
     if(error)return fail();
+    languageFile=dir.parent_path()/L"language.txt";
+    if(test){
+        if(!testLanguage(dir.parent_path()))return fail();
+    }else german=readGerman(languageFile);
     auto env=Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
         [hwnd](HRESULT hr,ICoreWebView2Environment* environment){
             if(FAILED(hr)||!environment||FAILED(environment->CreateCoreWebView2Controller(hwnd,
@@ -199,7 +236,10 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
     case failed:
         resultCode=3;
         KillTimer(hwnd,1);
-        if(!test&&!check)MessageBoxW(hwnd,L"Die Oberfläche konnte nicht starten. Bitte Microsoft Edge WebView2 Runtime und den lokalen Speicher prüfen.",L"LabBoard TC1",MB_ICONERROR);
+        if(!test&&!check)MessageBoxW(hwnd,german
+            ? L"Die Oberfläche konnte nicht starten. Bitte Microsoft Edge WebView2 Runtime und den lokalen Speicher prüfen."
+            : L"The app could not start. Check the Microsoft Edge WebView2 Runtime and local storage.",
+            L"LabBoard TC1",MB_ICONERROR);
         DestroyWindow(hwnd);return 0;
     case WM_CLOSE:
         if(ready&&page&&SUCCEEDED(page->PostWebMessageAsString(L"close")))return 0;

@@ -1,19 +1,21 @@
 # LabBoard-TC1 · StockSPI
 
+English · [Deutsch](NOTICE.de.md)
+
 **Modified firmware · 2026-12-29 · EUPL-1.2**
 
-LabBoard-TC1 ist eine veränderte Fassung des CompuKit-Ports v0.2 für die blaue LGT8F328P-Platine. Die Änderungen vom 29. Dezember 2026 betreffen die PE0-Messwertausgabe, die Startpause für den Programmierzugang, die Display-Initialisierung, das Löschen geänderter Zeilen und die Einheitenwahl für Kapazitäten und Widerstände.
+LabBoard-TC1 is a modified version of the CompuKit v0.2 port for the blue LGT8F328P board. The changes dated December 29, 2026 cover measurement output on PE0, a startup delay for programming access, display initialization, clearing changed lines and unit selection for capacitance and resistance.
 
-## Urheber und Herkunft
+## Authors and sources
 
-- Component Tester, m-Firmware 1.57m, © 2012–2026 Markus Reschke. Sie basiert auf Arbeiten von Markus Frejek und Karl-Heinz Kübbeler.
-- LGT8F328P-Port der m-Firmware 1.42m, © 2021 Arnaud Durand. Daraus stammen Teile des Taktstarts, der EEPROM-Emulation und der Zeitsteuerung.
-- Port auf den TC1 mit LGT8F328P, TC1-Oberfläche und niederländische Übersetzung, CompuKit, September 2026. Russische Übersetzung von indman@EEVblog.
-- [Originalprojekt und Quellenstand von CompuKit](https://github.com/compukit007/CompuKit-TC1-m157/tree/472a338b8db92f9738ce3bc644582aee563e1c2b) mit den [ursprünglichen Lizenzhinweisen](https://github.com/compukit007/CompuKit-TC1-m157/blob/472a338b8db92f9738ce3bc644582aee563e1c2b/README.md#credits-and-license).
-- Registerbelegung zur Gegenprüfung im [LGT8F-Kern](https://github.com/dbuezas/lgt8fx/blob/0a84e83102c9dc3d2d8483643bcdfe4b2d131f88/lgt8f/cores/lgt8f/lgtx8p.h).
+- Component Tester, m-Firmware 1.57m, © 2012–2026 Markus Reschke. Based on work by Markus Frejek and Karl-Heinz Kübbeler.
+- LGT8F328P port of m-Firmware 1.42m, © 2021 Arnaud Durand. This port contributed parts of the clock startup, EEPROM emulation and timing code.
+- TC1 port for the LGT8F328P, TC1 user interface and Dutch translation by CompuKit, September 2026. Russian translation by indman@EEVblog.
+- [Original CompuKit project and source revision](https://github.com/compukit007/CompuKit-TC1-m157/tree/472a338b8db92f9738ce3bc644582aee563e1c2b) and [original license notices](https://github.com/compukit007/CompuKit-TC1-m157/blob/472a338b8db92f9738ce3bc644582aee563e1c2b/README.md#credits-and-license).
+- Register definitions cross-checked against the [LGT8F core](https://github.com/dbuezas/lgt8fx/blob/0a84e83102c9dc3d2d8483643bcdfe4b2d131f88/lgt8f/cores/lgt8f/lgtx8p.h).
 
-## Lizenz und Quellcode
+## License and source code
 
-Für die Tester-Firmware und die Anpassungen in diesem Verzeichnis gilt die [European Union Public Licence v1.2](LICENSE). Sämtliche ursprünglichen Hinweise bleiben im unveränderten Quellarchiv erhalten. Das Firmware-Paket enthält dieses Archiv, die Änderungen in `patches/`, das Build-Skript, den Lizenztext und Hinweise zu den Laufzeitbibliotheken. Der Quellstand im Repository bezieht bei Bedarf das Originalarchiv über die im [Build-Skript](build.py) hinterlegte URL.
+The [European Union Public Licence v1.2](LICENSE) applies to the tester firmware and the modifications in this directory. The unmodified source archive retains all original notices. The firmware package includes that archive, the changes in `patches/`, the build script, the license text and notices for the runtime libraries. When needed, the repository’s [build script](build.py) downloads the original archive from the URL specified in the script.
 
-Die Firmware wird für den Nachbau ohne Gewähr bereitgestellt. Die vollständigen Bestimmungen einschließlich der Haftungsregelungen stehen im Lizenztext. Genannte Marken und Produktnamen gehören ihren jeweiligen Inhabern.
+This firmware is provided for DIY builds without warranty. See the license for the full terms, including the provisions on liability. All trademarks and product names belong to their respective owners.

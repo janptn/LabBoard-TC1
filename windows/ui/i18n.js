@@ -1,0 +1,98 @@
+'use strict'
+// UI strings are paired so a missing translation is visible during review.
+const messages={
+ title:['TC1 · Component tester','TC1 · Bauteiltester'],
+ language:['Language','Sprache'],
+ help:['Help and licenses','Hilfe und Lizenzen'],
+ connect:['Connect','Verbinden'],
+ disconnect:['Disconnect','Trennen'],
+ follow:['Show latest','Zur aktuellen Messung'],
+ tester:['Component tester','Bauteiltester'],
+ displayUnit:['Display unit','Anzeigeeinheit'],
+ contacts:['Test pins','Prüfkontakte'],
+ history:['History','Verlauf'],
+ clear:['Clear','Leeren'],
+ note:['Session note','Notiz zur Messreihe'],
+ noteExample:['e.g. Input resistors','z. B. Widerstände für den Eingang'],
+ format:['File format','Dateiformat'],
+ save:['Save …','Speichern …'],
+ close:['Close','Schließen'],
+ licenses:['License notices','Lizenzhinweise'],
+ setup:['Turn on Bluetooth in Windows and switch on your modified TC1. The app connects to the first compatible receiver in range. No pairing is needed.',
+  'Schalte Bluetooth in Windows ein und starte den umgebauten TC1. Die App verbindet sich mit dem ersten passenden Empfänger in Reichweite. Eine Kopplung ist nicht erforderlich.'],
+ troubleshoot:['If the connection fails, close other TC1 viewers and leave only one receiver on. A stock tester needs the C3 and modified firmware.',
+  'Bei Verbindungsproblemen andere TC1-Ansichten schließen und nur einen Empfänger einschalten. Das Originalgerät braucht den C3 und die angepasste Firmware.'],
+ usage:['Select a reading in History to hold it on screen. New readings still appear in History. Times show when the PC received each reading.',
+  'Wähle eine Messung im Verlauf, um sie festzuhalten. Neue Messungen erscheinen weiterhin im Verlauf. Die Uhrzeit zeigt den Empfang am PC.'],
+ exportHelp:['CSV uses base units, commas between columns and a decimal point. JSON also includes the original packets. Use “Save …” before closing the app to keep your readings.',
+  'CSV nutzt Basiseinheiten, Semikolons zwischen den Spalten und das Dezimalkomma. JSON enthält auch die Originaldaten. Sichere die Messreihe vor dem Schließen über „Speichern …“.'],
+ discard:['Discard unsaved readings and notes?','Ungespeicherte Messungen und Notizen verwerfen?'],
+ demo:['Demo · Sample data','Demo · Beispieldaten'],
+ search:['Searching','Suche läuft'],
+ connecting:['Connecting …','Verbinde …'],
+ live:['Connected','Verbunden'],
+ retry:['Retrying …','Neuer Versuch …'],
+ unavailable:['Check Bluetooth','Bluetooth prüfen'],
+ config:['Check address','Adresse prüfen'],
+ incompatible:['Incompatible receiver','Empfänger nicht kompatibel'],
+ paused:['Disconnected','Getrennt'],
+ offline:['Service unavailable','Dienst nicht erreichbar'],
+ hint_retry:['Switch on the TC1 and disconnect other receivers. The app will try again.',
+  'TC1 einschalten und andere Bluetooth-Empfänger trennen. Die App versucht es erneut.'],
+ hint_demo:['These are sample readings. Select “Connect” to use your TC1.',
+  'Simulierte Messreihe. Für echte Messwerte „Verbinden“ wählen.'],
+ hint_unavailable:['Check Bluetooth in Windows and switch on your TC1. Select “Demo” to try the app without a device.',
+  'Windows-Bluetooth prüfen und den TC1 einschalten. Für einen Test ohne Gerät „Demo“ wählen.'],
+ hint_paused:['Reception paused. Your readings are available until you close the app.',
+  'Empfang angehalten. Die Messreihe bleibt bis zum Schließen erhalten.'],
+ hint_connecting:['Connecting to the receiver.','Die App verbindet sich mit dem Empfänger.'],
+ hint_search:['Switch on the C3. The app automatically searches for LabBoard-TC1.',
+  'Den C3 einschalten. Die App sucht automatisch nach LabBoard-TC1.'],
+ hint_selected:['This reading is held on screen. New readings still appear in History.',
+  'Die Anzeige ist angehalten. Neue Messungen laufen weiter in den Verlauf.'],
+ hint_read:['The C3 stored this reading. Its original measurement time is unknown.',
+  'Der C3 hat diesen Wert gespeichert. Der Messzeitpunkt ist unbekannt.'],
+ hint_error:['Data incomplete or invalid. Please measure again.',
+  'Die Daten waren unvollständig oder fehlerhaft. Bitte erneut messen.'],
+ hint_empty:['Insert a component and press Start on the TC1.','Bauteil einlegen und die Starttaste am TC1 drücken.'],
+ hint_compare:['Select a reading in History to compare results.','Zum Vergleichen eine Messung im Verlauf auswählen.'],
+ e24:['Nearest E24 value','Nächster E24-Wert'],
+ deviation:['Deviation','Abweichung'],
+ anode:['Anode','Anode'],cathode:['Cathode','Kathode'],
+ base:['Base','Basis'],collector:['Collector','Kollektor'],emitter:['Emitter','Emitter'],
+ common:['Common','Gemeinsam'],used:['In use','Belegt'],
+ memory:['C3 memory','C3-Speicher'],
+ held:['Held','Gehalten'],
+ ready:['Ready to measure','Bereit für Messung'],
+ empty:['Your readings will appear here.','Hier erscheinen deine Messungen.'],
+ recent:['Showing the last 100 readings. The export includes all readings.',
+  'Letzte 100 Einträge. Der Export enthält die gesamte Messreihe.'],
+ full:['10,000 readings reached. Save and clear the session to continue.',
+  '10.000 Einträge erreicht. Bitte zuerst die Reihe sichern und dann leeren.'],
+ noPreference:['The language could not be saved for next time.',
+  'Die Sprache konnte für den nächsten Start nicht gespeichert werden.'],
+ savedOne:['1 reading saved.','1 Eintrag gespeichert.'],
+ savedMany:['readings saved.','Einträge gespeichert.'],
+ saveError:['Could not save the file.','Datei konnte nicht gespeichert werden.'],
+ received:['Received','Empfangen'],source:['Source','Quelle'],sequence:['No.','Nr.'],component:['Component','Bauteil'],
+ quantity:['Quantity','Größe'],value:['Value','Wert'],unit:['Unit','Einheit'],csvNote:['Note','Notiz'],
+ lengthError:['Invalid length','Falsche Länge'],crcError:['CRC error','CRC-Fehler'],
+ formatError:['Unknown format','Unbekanntes Format'],pinError:['Unknown type or pin','Unbekannter Typ oder Pin'],
+ absent:['No component','Kein Bauteil'],measureError:['Measurement error','Messfehler'],
+ resistor:['Resistor','Widerstand'],capacitor:['Capacitor','Kondensator'],inductor:['Inductor','Spule'],
+ diodes:['diodes','Dioden'],zener:['Zener diode','Zenerdiode'],
+ transistor:[' transistor','-Transistor'],channel:['-channel ','-Kanal-']
+}
+let language='en'
+function locale(){return language==='de'?'de-DE':'en-US'}
+function tr(key){return messages[key][language==='de'?1:0]}
+function translatePage(){
+ document.documentElement.lang=language
+ document.getElementById('language').value=language
+ for(const node of document.querySelectorAll('[data-text]'))node.textContent=tr(node.dataset.text)
+ for(const node of document.querySelectorAll('[data-label]')){
+  node.setAttribute('aria-label',tr(node.dataset.label))
+  node.title=tr(node.dataset.label)
+ }
+ for(const node of document.querySelectorAll('[data-placeholder]'))node.placeholder=tr(node.dataset.placeholder)
+}

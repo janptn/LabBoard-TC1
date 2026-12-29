@@ -1,14 +1,16 @@
-# TC1-Firmware mit dem Arduino Uno auf den LGT8F328P flashen
+# Flash the TC1’s LGT8F328P with an Arduino Uno
 
-**Dieser Umbau löscht die Werksfirmware, einen eventuell vorhandenen Bootloader und die Kalibrierung des TC1.** Für das getestete Gerät gibt es kein Backup der gesperrten Werkssoftware. Die Kennungsabfrage in Schritt 3 ändert den Flash nicht. Wer den Originalzustand behalten möchte, hört dort auf.
+English · [Deutsch](uno.de.md)
 
-Die Anleitung gilt für die [blaue Platine mit P1 und 16-MHz-Quarz](platine.md). Unter dem Namen TC1 gibt es auch Geräte mit anderen Controllern. Prüfe die Leiterbahnen und die Orientierung selbst. Die Chipkennung allein belegt keine passende Display- oder Messschaltung.
+**Flashing the TC1 erases its factory firmware, any bootloader and all calibration data.** The tested unit had read protection enabled, so there is no backup of its factory firmware. Step 3 reads the chip ID without changing the flash. Stop there if you want to keep your tester in its original state.
 
-## 1. Den Uno vorbereiten
+This guide covers the [blue board with P1 and a 16 MHz crystal](platine.md). Other TC1 variants use different controllers. Check the traces and connector orientation on your own board. Even a matching chip ID cannot confirm that the display and measurement circuits are compatible.
 
-Du brauchst einen klassischen **Arduino Uno mit ATmega328P, 5 V und 16 MHz**, ein USB-Datenkabel, drei Widerstände mit je 1 kΩ und eine Drahtbrücke. Der Sketch verwendet AVR-Register. Ein Uno R4 ist dafür ungeeignet. Das PC-Skript akzeptiert die Uno-USB-Kennungen mit VID 2341 oder 2A03 und PID 0001 oder 0043. Andere USB-Brücken wie CH340 sind in dieser Anleitung nicht freigegeben.
+## 1. Prepare the Uno
 
-Führe alle Befehle im Hauptverzeichnis des entpackten Projekts aus. Die Beispiele verwenden Windows, Python 3.10, [Arduino CLI](https://docs.arduino.cc/arduino-cli/installation/) 0.35.3 im Suchpfad und Arduino AVR Boards 1.8.8. Die Windows-Messanwendung öffnet keine Programmierschnittstelle. Für den Umbau brauchst du die folgenden Werkzeuge nur einmal.
+You need a classic **5 V, 16 MHz Arduino Uno with an ATmega328P**, a USB data cable, three 1 kΩ resistors and a jumper wire. The sketch uses AVR registers and will not work on an Uno R4. The PC script accepts Uno USB IDs with VID 2341 or 2A03 and PID 0001 or 0043. It does not accept other USB bridges such as the CH340.
+
+Run all commands from the root of the extracted project. These examples use Windows, Python 3.10, [Arduino CLI](https://docs.arduino.cc/arduino-cli/installation/) 0.35.3 on your PATH and Arduino AVR Boards 1.8.8. You only need these tools for the conversion. The Windows measurement app never opens a programming port. The programming script prints its messages in German, so this guide quotes the prompts you’ll see.
 
 ```powershell
 python -m pip install pyserial==3.5
@@ -18,81 +20,81 @@ python firmware/uno/build.py
 python firmware/uno/test_host.py
 ```
 
-Der Build lädt drei festgelegte ISP-Dateien herunter, prüft deren SHA-256 und erzeugt den Sketch in `firmware/uno/build/TC1Uno`. Die Option `--cli` akzeptiert auch den Pfad zur ausführbaren Arduino CLI. Bei vorhandenem Quellstand lässt sich mit `--source-dir` der unveränderte Ordner mit den drei Originaldateien angeben. Der Offline-Test simuliert den Programmer. Keiner dieser Schritte öffnet einen seriellen Port.
+The build downloads three ISP files from a pinned revision, checks their SHA-256 hashes and creates the sketch in `firmware/uno/build/TC1Uno`. Use `--cli` to specify the Arduino CLI executable. If you already have the three original, unmodified files, pass their directory with `--source-dir`. The offline test simulates the programmer. These steps leave all serial ports closed.
 
-**Jetzt nur den Uno anschließen.** Alle Kabel zu P1 und die Brücke D2–GND bleiben ab. Der Upload ersetzt den bisherigen Uno-Sketch. Verwende einen freien Uno oder sichere vorher dein bisheriges Projekt. Finde den richtigen Port durch Abziehen und Wiederanstecken. Ersetze in allen Beispielen `COM7` durch deinen Port. Schließe vor dem Upload den seriellen Monitor.
+**Connect only the Uno for now.** Leave all P1 wires and the D2–GND jumper disconnected. Uploading the sketch replaces the one on your Uno. Use a spare board or back up your project first. Unplug and reconnect the Uno to identify its port. Replace `COM7` in every example with the port you found. Close the serial monitor before uploading.
 
 ```powershell
 arduino-cli board list
 arduino-cli upload --fqbn arduino:avr:uno --port COM7 --verify --input-file firmware/uno/build/output/TC1Uno.ino.hex firmware/uno/build/TC1Uno
 ```
 
-Der [Upload mit anschließender Prüfung](https://docs.arduino.cc/arduino-cli/commands-reference/arduino-cli_upload/) verwendet den normalen Uno-Bootloader. Die getestete Datei enthält 6.904 Programmbytes. Ihre HEX-Datei hat im Referenzaufbau die SHA-256 `66070d69e417d6b5a2872b1baa862c770b040bdc93f5193851069e85dff0efec`.
+The [upload and verification command](https://docs.arduino.cc/arduino-cli/commands-reference/arduino-cli_upload/) uses the standard Uno bootloader. The tested build contains 6,904 bytes of program code. The SHA-256 of the reference HEX file is `66070d69e417d6b5a2872b1baa862c770b040bdc93f5193851069e85dff0efec`.
 
-## 2. P1 verdrahten
+## 2. Wire P1
 
-Vor dem Verdrahten den Uno vom USB trennen, den Tester ausschalten, Micro-USB abziehen und den Akku abstecken. Den ESP32-C3 samt Spannungsteiler und Versorgung vollständig von P1 trennen. Den Prüfsockel leer lassen. Der Uno bekommt während des gesamten Vorgangs **keine Versorgungsleitung** vom TC1.
+Unplug the Uno from USB, switch off the tester, unplug its Micro-USB cable and disconnect its battery. Disconnect the ESP32-C3 from P1 completely, including its voltage divider and power supply. Leave the test socket empty. **Never connect the TC1’s 5 V rail to the Uno during this procedure.**
 
-![P1 mit der 5 links und dem Quadrat rechts](images/tc1-p1.png)
+![P1 with the 5 on the left and the square pad on the right](images/tc1-p1.png)
 
-| P1 von links nach rechts wie im Foto | Anschluss am Uno |
+| P1 from left to right as pictured | Uno connection |
 | --- | --- |
-| 5 | Frei lassen |
-| G | Direkt an GND |
-| Mitte, RESET | Über 1 kΩ an D10 |
-| PE2, Daten | Über 1 kΩ an D12 |
-| Quadrat, PE0, Takt | Über 1 kΩ an **D11** |
+| 5 | Leave open |
+| G | Directly to GND |
+| Center, RESET | To D10 through 1 kΩ |
+| PE2, data | To D12 through 1 kΩ |
+| Square pad, PE0, clock | To **D11** through 1 kΩ |
 
-Jede Signalleitung hat einen eigenen Serienwiderstand. **D13 bleibt frei**. Der Pin kann beim Start des Uno Impulse erzeugen. D2 wählt den Betriebsmodus und geht ausschließlich an den Uno selbst. Der Programmierablauf nutzt den automatischen Neustart des Uno beim Öffnen des seriellen Ports. Lass den RESET-Pin des Uno frei.
+Use a separate series resistor on each signal line. **Leave D13 open.** It can produce pulses when the Uno starts. D2 selects the operating mode and connects only to the Uno’s own ground when instructed. The programmer relies on the Uno resetting automatically when the serial port opens. Leave the Uno’s RESET pin open.
 
-Am Referenzgerät lief die abschließende Programmierung mit einer eigenen, stabilen Versorgung über die Micro-USB-Buchse des TC1 bei abgestecktem Akku. Diese Buchse dient auf der fotografierten Platine nur der Stromversorgung. Bestätige vor dem Löschen, dass dein Gerät in dieser Konfiguration zuverlässig läuft. Bei einer anderen Revision oder instabiler Versorgung aufhören.
+For the final programming run on the reference unit, the TC1 had a stable, independent supply through its Micro-USB socket with the battery disconnected. This socket supplies power only on the board shown here. Before erasing anything, confirm that your unit runs reliably in this configuration. Stop if your board revision differs or power is unstable.
 
-## 3. Kennung abfragen
+## 3. Read the chip ID
 
-D2 offen lassen. Erst den Uno an USB anschließen, dann den TC1 über seine eigene Buchse versorgen, einschalten und die Starttaste loslassen. Im Diagnosemodus führt der folgende Befehl eine Kennungsabfrage aus.
+Leave D2 open. Connect the Uno to USB first. Then power the TC1 through its own socket, switch it on and release the Start button. Run this command in diagnostic mode to read the chip ID once.
 
 ```powershell
 python firmware/uno/tc1.py --port COM7 --probe
 ```
 
-Erwartet wird `3E A2 50 E9`. Die Kennung zeigt den Leseschutz an. Es erfolgt kein Auslesen der Originalfirmware. Bei einer abweichenden Antwort nicht fortfahren. Doppelt prüfen, ob D11 zum Quadrat und D12 zum benachbarten Pad führt.
+Expect `3E A2 50 E9`. This ID indicates that read protection is active. The probe leaves the original firmware unread. Stop if you get a different response. Double-check that D11 goes to the square pad and D12 to the pad next to it.
 
-## 4. Die beiden Firmwaredateien auseinanderhalten
+## 4. Check the two firmware files
 
-Die HEX-Datei aus Schritt 1 gehört nur auf den Uno. Erzeuge für den **Tester** die [StockSPI-Fassung](tester.md). Prüfe sie lokal mit dem zweiten Befehl.
+The HEX file from step 1 is for the Uno only. Build the [StockSPI firmware](tester.md) for the **tester** with the first command below. The second command checks the file locally.
 
 ```powershell
 python firmware/tester/build.py
 python firmware/uno/tc1.py
 ```
 
-Der Host erwartet `firmware/tester/build/TC1-v02-StockSPI.hex` mit SHA-256 `1e351bbb752991690eb6b6c1f27107137300e570a2f36407644833264413daba`. Er prüft zusätzlich die Intel-HEX-Prüfsummen, den zusammenhängenden Adressbereich und den Inhalt der 30.454 Programmbytes. Ein anderer Speicherort ist mit `--image` möglich. Die Prüfsummen bleiben verbindlich.
+The host script expects `firmware/tester/build/TC1-v02-StockSPI.hex` with SHA-256 `1e351bbb752991690eb6b6c1f27107137300e570a2f36407644833264413daba`. It also checks the Intel HEX checksums, the contiguous address range and the contents of all 30,454 program bytes. Use `--image` for a different file location. The same checks still apply.
 
-## 5. Programmiermodus und einmaliger Schreibvorgang
+## 5. Enter programming mode and flash once
 
-1. TC1 ausschalten und seine Versorgung abziehen. Dann den Uno vom USB trennen. D2 am Uno mit einem freien **Uno-GND** verbinden. Die vier Leitungen zu P1 bleiben unverändert.
-2. Nur den Uno wieder anschließen. Der TC1 bleibt aus. Kontrolliere den Programmer mit dem folgenden Befehl.
+1. Switch off the TC1 and unplug its power supply. Then unplug the Uno from USB. Connect D2 to a spare **GND pin on the Uno**. Leave the four wires to P1 in place.
+2. Reconnect only the Uno. Keep the TC1 off. Check the programmer with this command.
 
 ```powershell
 python firmware/uno/tc1.py --port COM7 --check-uno
 ```
 
-Es muss `TC1ISP2, D2 aktiv, Eingänge 00` erscheinen. Bei anderen Pegeln den Aufbau stromlos prüfen. Spätestens jetzt sicherstellen, dass der Prüfsockel leer und der C3 abgetrennt ist.
+You must see `TC1ISP2, D2 aktiv, Eingänge 00` (D2 active, inputs 00). If the levels differ, disconnect power and check the wiring. Confirm that the test socket is empty and the C3 is disconnected.
 
-**Ab hier wird der TC1 nach zweimal passender Kennung automatisch vollständig gelöscht.** Die Originalsoftware und Kalibrierung gehen verloren. Gib den folgenden Befehl nur ein, wenn du das ausdrücklich möchtest.
+**The next command automatically erases the entire TC1 flash once the host confirms the chip ID twice.** This destroys the original software and calibration data. Only proceed if you accept that loss.
 
 ```powershell
 python firmware/uno/tc1.py --port COM7 --program --erase-tc1
 ```
 
-3. Warte auf **Bereit**. Versorge den TC1 über seine eigene Micro-USB-Buchse und halte seine Starttaste gedrückt. Der Host wartet bis zu drei Minuten auf stabile Pegel. Nach zwei gültigen Kennungen startet die Übertragung. Die Brücke D2–GND, alle Leitungen und die Versorgung unverändert lassen. Das Display kann vorübergehend dunkel sein.
-4. Der Uno hält den Tester über D10 im Reset und schreibt 238 Blöcke zu je 128 Byte. Der Host vergleicht jeden Block einschließlich der zehn Füllbytes. Beim Referenzgerät dauerte Schreiben und Prüfen zusammen rund 16 Sekunden. Erst bei **Reset frei** die Taste loslassen. Nach einem externen Reset kann der Start der neuen Firmware zusätzlich rund 15 Sekunden dauern.
-5. Die erste Prüfsummenmeldung kann von der gelöschten Kalibrierung stammen. Prüfe Display und Menü. Schalte danach den TC1 aus, trenne seine Versorgung, ziehe Uno-USB ab und entferne den Uno samt D2-Brücke. Vor dem Anlöten des C3 den Akku abgesteckt lassen. Führe die Kalibrierung nach [der Tester-Anleitung](tester.md) aus.
+3. Wait for **Bereit** (ready). Connect power to the TC1 through its own Micro-USB socket, then press and hold its Start button. The host waits up to three minutes for stable signal levels. Programming starts after two matching IDs. Leave the D2–GND jumper, wires and power supply in place. The display may go dark temporarily.
+4. The Uno holds the tester in reset via D10 and writes 238 blocks of 128 bytes each. The host compares every block, including all ten padding bytes. Writing and verification took about 16 seconds on the reference unit. **Keep holding Start until you see “Reset frei”** (reset released). Then release the button. The new firmware may take about 15 more seconds to start after an external reset.
+5. The first checksum warning may be due to the erased calibration data. Check the display and menu. Switch off the TC1, disconnect its power, unplug the Uno from USB and remove the Uno and D2 jumper. Leave the battery disconnected while soldering the C3. Follow the [tester guide](tester.md) to calibrate the unit.
 
-**Bei einem Abbruch** die Starttaste loslassen und stromlos Verkabelung, Steckkontakte und Versorgung prüfen. Ab dem ersten Schreibpaket kann das Programm unvollständig sein. Ein abweichender Block wird höchstens ein zweites Mal gelesen. Es gibt keinen automatischen erneuten Lösch- oder Schreibversuch. Nach einem Übertragungsfehler ist auch die Freigabe von RESET unter Umständen unbestätigt. Eine Wiederherstellung der Werkssoftware ist hier nicht enthalten.
+**If programming stops early,** release the Start button and disconnect power before checking the wiring, connectors and supply. Once the first write packet has been sent, the firmware may be incomplete. The host rereads a mismatched block at most once. It never retries an erase or write automatically. After a communication failure, the host may also be unable to confirm that RESET was released. This project provides no way to restore the factory firmware.
 
-## Herkunft und Grenzen
+## Credits and limitations
 
-Der Generator verwendet [dbuezas/lgt8fx, ISP-Beispiel am festgelegten Commit](https://github.com/dbuezas/lgt8fx/tree/0a84e83102c9dc3d2d8483643bcdfe4b2d131f88/lgt8f/libraries/ISP/examples/ISP). Der Originalsketch nennt David Buezas, brother_yan, SuperUserNameMan und Randall Bohn. Die Anmerkungen und Urhebervermerke bleiben beim lokalen Bau erhalten. Die ISP-Originaldateien und das erzeugte Uno-Binärprogramm sind in diesem Repository nicht enthalten.
+The generator uses the [dbuezas/lgt8fx ISP example at a pinned commit](https://github.com/dbuezas/lgt8fx/tree/0a84e83102c9dc3d2d8483643bcdfe4b2d131f88/lgt8f/libraries/ISP/examples/ISP). The original sketch credits David Buezas, brother_yan, SuperUserNameMan and Randall Bohn. The local build preserves all comments and copyright notices. The original ISP files and the generated Uno binary stay outside this repository.
 
-LabBoard ergänzt D11 als Takt, den Diagnosemodus, die D2-Brücke, Kennungs- und Pegelprüfungen sowie die Reset-Steuerung. Verwende für den Tester den hier beschriebenen Host. Ein allgemeines ISP-Programm kann eigene Löschaufträge senden. Die Taktleitung auf PE0 dient später als Messwertausgang. Nach dem Start der neuen Firmware steht sie daher nur vorübergehend als Programmierleitung zur Verfügung.
+LabBoard adds D11 as the clock pin, diagnostic mode, the D2 jumper, chip ID and signal checks, and reset control. Use the host script described here for the tester. A generic ISP utility may issue its own erase commands. The new firmware reuses the PE0 clock line to send measurements, so the pin is available for programming only briefly during startup.

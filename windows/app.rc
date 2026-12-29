@@ -2,8 +2,8 @@
 101 RCDATA "page.html"
 102 ICON "app.ico"
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -14,8 +14,8 @@ BEGIN
    VALUE "ProductName", "LabBoard TC1"
    VALUE "FileDescription", "LabBoard TC1 Bluetooth LE"
    VALUE "OriginalFilename", "LabBoard-TC1.exe"
-   VALUE "ProductVersion", "1.0.0"
-   VALUE "FileVersion", "1.0.0"
+   VALUE "ProductVersion", "1.1.0"
+   VALUE "FileVersion", "1.1.0"
    VALUE "LegalCopyright", "Copyright 2026 janptn"
   END
  END

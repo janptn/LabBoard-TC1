@@ -1,26 +1,26 @@
 'use strict'
 function decodeTC1(bytes){
- if(bytes.length!==20)return {error:'Falsche Länge'}
+ if(bytes.length!==20)return {error:tr('lengthError')}
  let crc=0
  for(const octet of bytes.subarray(0,19)){
   crc^=octet
   for(let i=0;i<8;i++)crc=((crc<<1)^(crc&128?7:0))&255
  }
- if(crc!==bytes[19])return {error:'CRC-Fehler'}
- if(bytes[0]!==0x54||bytes[1]!==0x43||bytes[2]!==1)return {error:'Unbekanntes Format'}
+ if(crc!==bytes[19])return {error:tr('crcError')}
+ if(bytes[0]!==0x54||bytes[1]!==0x43||bytes[2]!==1)return {error:tr('formatError')}
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
  const [, , ,sequence,type,flags]=bytes
  const pins=Array.from(bytes.subarray(6,9))
  const [name,labels,roles]=({
-  0:['Kein Bauteil'],1:['Messfehler'],
-  10:['Widerstand',['R₁ Ω','R₂ Ω']],11:['Kondensator',['C F','ESR Ω']],
-  12:['Spule',['R Ω','L H']],20:[(flags>1?flags+' Dioden':'Diode'),['Uf V'],'AK'],
-  21:['Zenerdiode',['Uz V']],
-  30:[(flags&1?'NPN':flags&2?'PNP':'BJT')+'-Transistor',['hFE','Ube V'],'BCE'],
-  31:[(flags&1?'N-Kanal-':flags&2?'P-Kanal-':'')+'FET',[flags&8?'Ugs(off) V':'Uth V','Rds Ω'],'GDS'],
+  0:[tr('absent')],1:[tr('measureError')],
+  10:[tr('resistor'),['R₁ Ω','R₂ Ω']],11:[tr('capacitor'),['C F','ESR Ω']],
+  12:[tr('inductor'),['R Ω','L H']],20:[(flags>1?flags+' '+tr('diodes'):'Diode'),['Uf V'],'AK'],
+  21:[tr('zener'),['Uz V']],
+  30:[(flags&1?'NPN':flags&2?'PNP':'BJT')+tr('transistor'),['hFE','Ube V'],'BCE'],
+  31:[(flags&1?'N'+tr('channel'):flags&2?'P'+tr('channel'):'')+'FET',[flags&8?'Ugs(off) V':'Uth V','Rds Ω'],'GDS'],
   32:['IGBT',['Uth V'],'GCE'],33:['Triac',['Ugt V'],['G','MT2','MT1']],34:['Thyristor',['Ugt V'],'GAK']
  })[type]||[]
- if(!name||pins.some(p=>p>3))return {error:'Unbekannter Typ oder Pin'}
+ if(!name||pins.some(p=>p>3))return {error:tr('pinError')}
  const values=[]
  for(const [index,text] of (labels||[]).entries()){
   const offset=9+5*index
@@ -40,7 +40,6 @@ function tc1Value({label,unit,mantissa,exponent}){
  // ESR and DC resistance of coils are easier to compare in ohms.
  const scaling=unit&&label!=='ESR'&&val?Math.floor(Math.log10(Math.abs(val))/3)*3:0
  const scale=prefixes.has(scaling)?scaling:0
- const f=(val/10**scale).toLocaleString('de-DE',{maximumSignificantDigits:9,useGrouping:false})
+ const f=(val/10**scale).toLocaleString(locale(),{maximumSignificantDigits:9,useGrouping:false})
  return (label?label+'  ':'')+f+(unit?' '+prefixes.get(scale)+unit:'')
 }
-

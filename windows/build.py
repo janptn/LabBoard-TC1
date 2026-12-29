@@ -20,7 +20,7 @@ def page():
     source = read(ui/'index.html')
     source = source.replace('<link rel="stylesheet" href="app.css">',
                             '<style>'+read(ui/'app.css')+'</style>')
-    for js in ['protocol.js','app.js']:
+    for js in ['i18n.js','protocol.js','app.js']:
         source = source.replace(f'<script src="{js}"></script>',
                                 '<script>'+read(ui/js)+'</script>')
     licenses = [HERE.parent/'LICENSE', HERE/'licenses/WebView2-LICENSE.txt',

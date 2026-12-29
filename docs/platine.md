@@ -1,46 +1,48 @@
-# LCR-TC1 mit LGT8F328P – P1-Pinbelegung und Mikroskopfotos
+# LCR-TC1 with LGT8F328P – P1 pinout and microscope photos
 
-Die ersten Fotos zeigen den verwendeten Tester vor dem Umbau. Unter dem Namen TC1 gibt es mehrere Platinen. Vergleiche zuerst die Position von P1, den Controller U1 und die Leiterbahnen. Ein Klick auf die Fotos öffnet die volle Auflösung.
+English · [Deutsch](platine.de.md)
 
-| Bauteilseite | Leiterbahnen von P1 zu U1 |
+The first two photos show the tester before modification. Several different boards are sold as the TC1. Compare the position of P1, the controller U1 and the PCB traces with your board before you start. Click any photo to see it at full resolution.
+
+| Component side | Traces from P1 to U1 |
 |---|---|
-| [![TC1 mit P1 oben links und Micro-USB rechts](images/tc1-platine.jpg)](images/tc1-platine.jpg) | [![P1 über dem Controller U1 und dem mit 16.000 beschrifteten Quarz U7](images/tc1-leiterbahnen.jpg)](images/tc1-leiterbahnen.jpg) |
+| [![TC1 with P1 at the upper left and Micro-USB on the right](images/tc1-platine.jpg)](images/tc1-platine.jpg) | [![P1 above controller U1 and crystal U7 marked 16.000](images/tc1-leiterbahnen.jpg)](images/tc1-leiterbahnen.jpg) |
 
-## P1 ablesen
+## Reading P1
 
-Halte die Platine wie auf dem Foto. Die Beschriftung **5** steht links, das **quadratische Pad** liegt rechts. Von der Lötseite aus erscheint die Reihenfolge gespiegelt.
+Hold the board as shown, with the **5** marking on the left and the **square pad** on the right. The order is reversed when viewed from the solder side.
 
-[![Mikroskopaufnahme der fünf P1-Kontakte mit 5 und G links und dem quadratischen Pad rechts](images/tc1-p1.png)](images/tc1-p1.png)
+[![Microscope view of the five P1 contacts with 5 and G on the left and the square pad on the right](images/tc1-p1.png)](images/tc1-p1.png)
 
-| Position im Bild | Verbindung an diesem TC1 | Beim Programmieren mit dem Uno | Im Messbetrieb mit dem C3 |
+| Position in photo | Connection on this TC1 | Programming with the Uno | Taking measurements with the C3 |
 |---|---|---|---|
-| 1 · links, „5“ | Geschaltete Versorgung | Frei lassen | Versorgung im Akkubetrieb¹ |
-| 2 · „G“ | Masse | GND | GND |
-| 3 · Mitte | RESET, U1 Pin 29 | D10 über 1 kΩ | Frei |
-| 4 · zweiter von rechts | PE2, U1 Pin 21 | D12 über 1 kΩ | Frei |
-| 5 · Quadrat | PE0, U1 Pin 18 | D11 über 1 kΩ | Messdaten über Spannungsteiler an GPIO4 |
+| 1 · left, “5” | Switched supply | Leave open | Power for battery operation¹ |
+| 2 · “G” | Ground | GND | GND |
+| 3 · center | RESET, U1 pin 29 | D10 via 1 kΩ | Leave open |
+| 4 · second from right | PE2, U1 pin 21 | D12 via 1 kΩ | Leave open |
+| 5 · square | PE0, U1 pin 18 | D11 via 1 kΩ | Measurement data to GPIO4 via voltage divider |
 
-¹ Der umgebaute Tester versorgt den Super Mini über dessen **5V-Pin**. Bei einer festen Verbindung bleibt **USB-C am C3 frei**. Vor dem Löten Akku und beide USB-Kabel entfernen. Bei separater Versorgung über USB-C bleibt P1 „5“ getrennt.
+¹ The modified tester powers the Super Mini through its **5V pin**. **Leave the C3 USB-C port unplugged** whenever that connection is in place. Disconnect the battery and both USB cables before soldering. When powering the C3 separately via USB-C, leave P1 “5” disconnected.
 
-**Das Quadrat hat zwei Aufgaben.** Der [Uno](uno.md) gibt hier beim Programmieren den Takt vor. Nach dem Start sendet die [angepasste TC1-Firmware](tester.md) hier die Ergebnisse. Für den Empfang führt ein Widerstand von 10 kΩ vom Quadrat an GPIO4 und ein zweiter von 15 kΩ von GPIO4 an GND. Der Uno ist dabei abgezogen. Vor erneutem Programmieren den C3-Zweig vom Tester trennen.
+**The square pad serves two purposes.** The [Uno](uno.md) supplies the clock signal on this pad during programming. Once the tester starts, the [modified TC1 firmware](tester.md) sends results through the same pad. For data reception, disconnect the Uno. Connect a 10 kΩ resistor from the square pad to GPIO4 and a 15 kΩ resistor from GPIO4 to GND. Disconnect the C3 circuit from the tester before programming the tester again.
 
-## Woran sich die Variante erkennen lässt
+## Identifying this board
 
-| U1 · Hauptcontroller | Micro-USB · Ladebuchse |
+| U1 · Main controller | Micro-USB · Charging port |
 |---|---|
-| [![U1 mit acht Anschlüssen auf jeder Seite und runder Markierung unten links](images/tc1-u1.png)](images/tc1-u1.png) | [![Micro-USB mit zwei äußeren Lötstellen und drei freien mittleren Kontakten](images/tc1-micro-usb.png)](images/tc1-micro-usb.png) |
-| Auf dem 32-poligen Chip fehlt die Typenbezeichnung. Pinbelegung, 16-MHz-Quarz und die über den Uno gelesene Kennung passen zum LGT8F328P. Die Kennung allein bestimmt die Variante nicht eindeutig. | Die drei mittleren Anschlüsse sind bei diesem Exemplar frei. Die Messdaten nehmen deshalb den Weg über P1 und den ESP32-C3. |
+| [![U1 with eight pins on each side and a circular mark at the bottom left](images/tc1-u1.png)](images/tc1-u1.png) | [![Micro-USB with the two outer pins soldered and the three center pins unconnected](images/tc1-micro-usb.png)](images/tc1-micro-usb.png) |
+| The 32-pin chip has no part number. The pinout, 16 MHz crystal and device signature read by the Uno are consistent with an LGT8F328P. The signature alone cannot establish the exact variant. | On this board the three center pins are unconnected. Measurement data therefore travels via P1 and the ESP32-C3. |
 
-<a href="images/tc1-u12.png"><img src="images/tc1-u12.png" alt="Sechspoliges Bauteil U12 neben R18" width="420"></a>
+<a href="images/tc1-u12.png"><img src="images/tc1-u12.png" alt="Six-pin component U12 next to R18" width="420"></a>
 
-U12 sitzt nahe der LED U11. Dieser Bereich hilft beim Abgleich mit der Übersicht. Für den Umbau bleiben die sechs Anschlüsse unangetastet.
+U12 sits near LED U11. Use these parts as landmarks when comparing your board with the overview photo. Leave all six pins of U12 untouched.
 
-## Einbau des ESP32-C3 Super Mini
+## Fitting the ESP32-C3 Super Mini
 
-| Innenansicht mit angeschlossenem Akku | Detail der Verdrahtung an P1 |
+| Inside the case with the battery connected | Close-up of P1 wiring |
 |---|---|
-| [![TC1 mit isoliertem Super Mini über der blauen Platine](images/tc1-einbau.jpg)](images/tc1-einbau.jpg) | [![Leitungen und Widerstand am C3 unter dem gelben Isolierband](images/tc1-einbau-p1.jpg)](images/tc1-einbau-p1.jpg) |
+| [![Insulated Super Mini mounted over the blue TC1 board](images/tc1-einbau.jpg)](images/tc1-einbau.jpg) | [![Wires and resistor at the C3 under yellow insulating tape](images/tc1-einbau-p1.jpg)](images/tc1-einbau-p1.jpg) |
 
-Die Platine ist gegenüber der ersten Übersicht gedreht. P1 liegt rechts und die Micro-USB-Buchse unten. Die Detailaufnahme zeigt den fertigen Aufbau. Das Band verdeckt Teile des Spannungsteilers. Verwende zum Nachbau den [Anschlussplan](c3.md).
+The board is rotated relative to the first overview photo. P1 is on the right and the Micro-USB port is at the bottom. The close-up shows the finished assembly. The tape hides part of the voltage divider, so use the [wiring guide](c3.md) to make the connections.
 
-Am fertigen Gerät laufen Tester und C3 am selben Akku. Die USB-C-Buchse des C3 bleibt bei fest verlöteter 5-V-Leitung frei. Zum Löten immer Akku und beide USB-Kabel abziehen.
+The finished tester and C3 share one battery. Keep the C3 USB-C port unplugged while the 5 V wire is soldered in place. Always disconnect the battery and both USB cables before soldering.

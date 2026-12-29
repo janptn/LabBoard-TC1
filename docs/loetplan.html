@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TC1 · Lötplan für den ESP32-C3 Super Mini</title>
+<title>TC1 · ESP32-C3 Super Mini wiring diagram</title>
 <style>
 *{box-sizing:border-box}
 :root{color:#142e40;background:#eef3f6;font:16px/1.45 "Segoe UI",Arial,sans-serif}
@@ -25,21 +25,22 @@ footer{padding:12px 16px;background:#edf2f7;border-radius:10px}footer p{margin:0
 small{font-size:14px;color:#355063}.hint{display:none}svg text{fill:#163546;font-size:17px;font-weight:600;text-anchor:middle}svg .light{fill:white}svg .signal{fill:#006f5d}svg .limit{fill:#a54209}svg .fine{font-weight:500;font-size:15px}
 @media (max-width:740px){.steps{grid-template-columns:1fr}.hint{display:block}.legend{gap:2px}main{margin:5px auto}nav button{flex:1;padding:8px 5px}}
 @page{size:A4 portrait;margin:13mm}
-@media print{body,main{background:white;margin:0;padding:0;width:100%;border:0}main{max-width:none}body{font-size:10pt}nav,button,.hint{display:none}h1{font-size:18pt}h2{font-size:12pt}.steps{grid-template-columns:1fr 1fr}.pan{overflow:visible}svg{min-width:0}.legend,small{font-size:9pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{body,main{background:white;margin:0;padding:0;width:100%;border:0}main{max-width:none}body{font-size:10pt}nav,button,.hint,.language{display:none}h1{font-size:18pt}h2{font-size:12pt}.steps{grid-template-columns:1fr 1fr}.pan{overflow:visible}svg{min-width:0}.legend,small{font-size:9pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 <main data-mode="probe">
-<header><h1>TC1 → ESP32-C3 Super Mini</h1><button onclick="window.print()">Drucken</button></header>
-<p>Messwerte über Bluetooth LE an LabBoard senden. P1 von der Bauteilseite betrachten, mit „5“ links und dem Quadrat rechts.</p>
-<aside><strong>Vor dem Löten Akku und beide USB-Kabel abziehen.</strong> Die Schritte 1 und 2 zeigen den ersten Test mit freiem P1 „5“. Sobald die 5-V-Leitung fest verlötet ist, bleibt USB-C am C3 auch bei ausgeschaltetem Tester frei. Siehe Akkubetrieb unten. Keine 5 V an einen GPIO legen.</aside>
-<nav aria-label="Ansicht des Schaltplans"><button aria-pressed="true" data-view="probe">1 · Spannung prüfen</button><button aria-pressed="false" data-view="live">2 · Messwerte empfangen</button></nav>
-<small class="hint">Den Schaltplan seitlich verschieben, um alle Anschlüsse zu sehen.</small>
+<header><h1>TC1 → ESP32-C3 Super Mini</h1><button onclick="window.print()">Print</button></header>
+<p class="language">English · <a lang="de" hreflang="de" href="loetplan.de.html">Deutsch</a></p>
+<p>Send readings to LabBoard over Bluetooth LE. View P1 from the component side, with “5” on the left and the square pad on the right.</p>
+<aside><strong>Disconnect the battery and both USB cables before soldering.</strong> Steps 1 and 2 show the first test with P1 “5” disconnected. Once the 5 V link is soldered in place, keep USB-C on the C3 unplugged even when the tester is off. See the battery test below. Never apply 5 V to a GPIO pin.</aside>
+<nav aria-label="Wiring diagram view"><button aria-pressed="true" data-view="probe">1 · Check voltage</button><button aria-pressed="false" data-view="live">2 · Receive readings</button></nav>
+<small class="hint">Scroll the diagram sideways to see every connection.</small>
 <figure>
 <div class="pan" tabindex="0">
 <svg viewBox="0 0 960 296" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
-<title id="title">Schaltplan für den TC1 am C3</title>
-<desc id="desc">Von P1 G direkt zu GND am C3. Vom quadratischen PE0 über die trennbare Brücke JP1 und 10 Kiloohm zum Messpunkt M. Von M über 15 Kiloohm zur Masse. Erst nach der Spannungsprüfung den Messpunkt M mit GPIO4 verbinden.</desc>
+<title id="title">Wiring the TC1 to the C3</title>
+<desc id="desc">Connect P1 G directly to C3 GND. Connect the square PE0 pad through removable jumper JP1 and a 10 kiloohm resistor to test point M. Connect a 15 kiloohm resistor between M and ground. Connect M to GPIO4 only after checking the voltage.</desc>
 <rect x="14" y="16" width="344" height="154" rx="13" fill="#144f9c"/>
-<text x="186" y="45" class="light">TC1 · P1 am Platinenrand</text>
+<text x="186" y="45" class="light">TC1 · P1 at the board edge</text>
 <rect x="27" y="66" width="318" height="59" rx="5" fill="#092b58" stroke="#fff" stroke-width="2"/>
 <g fill="#071624" stroke="#f4cc70" stroke-width="5">
 <circle cx="58" cy="95" r="13"/><circle cx="122" cy="95" r="13"/><circle cx="186" cy="95" r="13"/><circle cx="250" cy="95" r="13"/><rect x="301" y="82" width="26" height="26"/>
@@ -48,12 +49,12 @@ small{font-size:14px;color:#355063}.hint{display:none}svg text{fill:#163546;font
 <rect x="790" y="16" width="156" height="260" rx="13" fill="#132f40"/>
 <text x="868" y="43" class="light">C3 Super Mini</text>
 <g fill="#f3f8fa" stroke="#dbbd70" stroke-width="4"><circle cx="811" cy="95" r="9"/><circle cx="811" cy="247" r="9"/></g>
-<text x="881" y="101" class="light">GPIO4</text><text x="872" y="128" class="light fine">Aufdruck „4“</text>
-<rect x="808" y="151" width="120" height="60" rx="6" fill="#294a60"/><text x="868" y="174" class="light fine">Versorgung</text><text x="868" y="196" class="light">USB-C</text>
+<text x="881" y="101" class="light">GPIO4</text><text x="872" y="128" class="light fine">Marked “4”</text>
+<rect x="808" y="151" width="120" height="60" rx="6" fill="#294a60"/><text x="868" y="174" class="light fine">Power</text><text x="868" y="196" class="light">USB-C</text>
 <text x="879" y="253" class="light">GND</text>
 <path d="M122 95V247H811" stroke="#243d52" stroke-width="5" fill="none"/>
 <path d="M122 95V170" stroke="#d7ecff" stroke-width="4" fill="none"/>
-<text x="331" y="274">Gemeinsame Masse</text>
+<text x="331" y="274">Common ground</text>
 <g stroke="#007d66" stroke-width="4" fill="none" stroke-linecap="round">
 <path d="M314 95H478 M553 95H681 M609 95V151 M609 210V247"/>
 <rect x="478" y="83" width="75" height="24" rx="2" fill="white"/>
@@ -66,36 +67,38 @@ small{font-size:14px;color:#355063}.hint{display:none}svg text{fill:#163546;font
 <path class="live" d="M681 95H717"/>
 <g class="probe" stroke="#a54209"><path d="M681 95l29 -20"/><circle cx="681" cy="95" r="4" fill="white"/><circle cx="717" cy="95" r="4" fill="white"/></g>
 </g>
-<text x="414" y="61">JP1</text><text x="414" y="128" class="fine">trennbar</text>
+<text x="414" y="61">JP1</text><text x="414" y="128" class="fine">Removable</text>
 <text x="516" y="61">10 kΩ</text><text x="516" y="128" class="fine">R1</text>
 <text x="557" y="181">15 kΩ</text><text x="557" y="203" class="fine">R2</text>
-<text x="609" y="61" class="signal">M</text><text x="657" y="130" class="signal">≈ 3,0 V</text>
-<text x="707" y="46" class="probe limit">Offen</text><text x="707" y="61" class="live signal">Verbunden</text>
-<text x="703" y="201" class="fine">M gegen G</text><text x="703" y="221" class="fine">in V⎓ messen</text>
+<text x="609" y="61" class="signal">M</text><text x="657" y="130" class="signal">≈ 3.0 V</text>
+<text x="707" y="46" class="probe limit">Open</text><text x="707" y="61" class="live signal">Connected</text>
+<text x="703" y="201" class="fine">M to G</text><text x="703" y="221" class="fine">Measure V⎓</text>
 </svg></div>
-<figcaption aria-live="polite"><span class="probe">1 · An M messen. Der Draht von M zum C3-Pad „4“ bleibt zunächst abgezogen.</span><span class="live">2 · Nach erfolgreicher Prüfung M mit dem C3-Pad „4“ verbinden. „3V3“ bleibt frei.</span></figcaption>
+<figcaption aria-live="polite"><span class="probe">1 · Measure at M. Keep the wire from M to pad “4” on the C3 disconnected for now.</span><span class="live">2 · Once the voltage checks out, connect M to pad “4” on the C3. Leave “3V3” open.</span></figcaption>
 </figure>
-<div class="legend"><span><strong>R1 und R2</strong> · je 1 % · ⅛ W</span><span><strong>JP1</strong> · abziehbare Steckbrücke vor dem Spannungsteiler</span></div>
+<div class="legend"><span><strong>R1 and R2</strong> · 1% · ⅛ W each</span><span><strong>JP1</strong> · removable jumper before the voltage divider</span></div>
 <div class="steps">
-<article><h2>1 · Aufbau prüfen</h2><ol>
-<li>Den C3 allein über USB-C mit <strong>C3Receiver</strong> programmieren. Danach USB abziehen.</li>
-<li>Bei getrennter Versorgung G mit GND verbinden. Vom Quadrat über JP1 und R1 zu M gehen. R2 zwischen M und GND setzen. JP1 offen lassen.</li>
-<li>C3 per USB-C und TC1 separat am eigenen Micro-USB oder Akku einschalten. Nach dem Start JP1 schließen. Am ruhenden Ausgang M gegen G messen. Bei 5 V an PE0 sind <strong>etwa 3,0 V</strong> zu erwarten.</li>
-<li>Bei abweichender Spannung JP1 öffnen, GPIO4 frei lassen und den Aufbau prüfen.</li>
+<article><h2>1 · Check the wiring</h2><ol>
+<li>Program the C3 on its own with <strong>C3Receiver</strong> via USB-C. Then unplug USB.</li>
+<li>With power disconnected, connect G to GND. Wire the square pad to M through JP1 and R1. Fit R2 between M and GND. Leave JP1 open.</li>
+<li>Power the C3 via USB-C and the TC1 separately via its Micro-USB port or battery. Close JP1 after startup. Measure M relative to G while the output is idle. With 5 V at PE0, expect <strong>about 3.0 V</strong>.</li>
+<li>If the voltage differs, open JP1, keep GPIO4 disconnected and check the wiring.</li>
 </ol></article>
-<article><h2>2 · Übertragung testen</h2><ol>
-<li>JP1 öffnen. Erst nach erfolgreicher Prüfung die abziehbare Leitung zwischen M und <strong>GPIO4</strong> einstecken. Nur bei beidseitiger Versorgung JP1 schließen.</li>
-<li>Auf dem Dell das <strong>TC1-Symbol unter dem Taschenrechner</strong> öffnen. LabBoard verbindet sich automatisch. Unter Windows in der Testansicht <strong>Bluetooth LE</strong> wählen.</li>
-<li>Einen bekannten Widerstand automatisch testen. Wert und Pins mit dem Display vergleichen. Nur abgeschlossene automatische Bauteiltests liefern Daten. Die Werkzeugmenüs senden nichts.</li>
-<li>Vor dem Ausschalten, Umstecken oder erneuten Programmieren des TC1 <strong>JP1 öffnen</strong>.</li>
+<article><h2>2 · Test data reception</h2><ol>
+<li>Open JP1. Only when the voltage checks out, fit the removable lead between M and <strong>GPIO4</strong>. Close JP1 only with both boards powered.</li>
+<li>Close other receivers. Open the Windows app and wait for <strong>Connected</strong>.</li>
+<li>Run an automatic test on a known resistor. Compare the reading and pins with the tester display. Only completed automatic component tests send data. The tool menus send nothing.</li>
+<li><strong>Open JP1</strong> before switching off, changing connections or reprogramming the TC1.</li>
 </ol></article>
 </div>
-<footer><h2>Akkutest mit fest verlöteter Versorgung</h2><p>Bei abgezogenem Akku und beiden USB-Kabeln P1 „5“ mit dem C3-Pin „5V“ verbinden. GND und der Spannungsteiler bleiben wie oben. „3V3“ bleibt frei. Der Akku gehört an den TC1. Zunächst ohne Ladekabel und mit offenem Gehäuse einschalten. Eine neue Messung am Dell mit dem Tester vergleichen. Bei flackerndem Display, Neustarts oder ungewöhnlicher Erwärmung abschalten und die Versorgung prüfen. <strong>Vor einer späteren USB-C-Verbindung am C3 die 5-V-Leitung bei stromlosem Aufbau wieder ablöten.</strong></p></footer>
+<footer><h2>Battery test with the 5 V wire soldered in place</h2><p>With the battery and both USB cables disconnected, connect P1 “5” to the C3 pin marked “5V”. Keep GND and the divider as shown above. Leave “3V3” open. Connect the battery to the TC1. Switch on with the case open and the charging cable unplugged. Compare a new app reading with the tester. If the screen flickers, either board restarts or anything gets unusually warm, switch off and check the supply. <strong>Before using USB-C on the C3 again, disconnect all power and desolder the 5 V wire.</strong></p></footer>
 </main>
 <script>
 for(const b of document.querySelectorAll('button[data-view]'))b.onclick=()=>{
  document.querySelector('main').dataset.mode=b.dataset.view
+ document.querySelector('.language a').hash=b.dataset.view
  for(const x of document.querySelectorAll('button[data-view]'))x.setAttribute('aria-pressed',String(x===b))
 }
+if(location.hash==='#live')document.querySelector('[data-view=live]').click()
 </script>
 </html>

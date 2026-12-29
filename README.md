@@ -1,75 +1,77 @@
-# Multi-Function Tester TC1 (LCR-TC1) – Bluetooth-Umbau mit ESP32-C3 und Windows-App
+# Multi-Function Tester TC1 (LCR-TC1) – Bluetooth mod with ESP32-C3 and Windows app
 
-**LabBoard TC1** verbindet den Transistortester per Bluetooth LE mit dem PC. Du misst wie gewohnt auf Knopfdruck. Ein ESP32-C3 Super Mini im Gehäuse überträgt Messwerte und Pinbelegung an die Windows-App. Dort kannst du Bauteile vergleichen und Messreihen als CSV oder JSON speichern. Display und Akkubetrieb bleiben erhalten.
+English · [Deutsch](README.de.md)
 
-[**Windows-App herunterladen · x64**](https://github.com/janptn/LabBoard-TC1/releases/latest/download/LabBoard-TC1.exe) · [Firmware und Prüfsummen](https://github.com/janptn/LabBoard-TC1/releases/latest) · [Platinenfotos](docs/platine.md) · [English quick start](docs/english.md)
+**LabBoard TC1** sends measurements from your component tester to a Windows PC over Bluetooth LE. Press Start on the tester as usual. An ESP32-C3 Super Mini inside the original case sends each result and its pin assignments to the app. You can compare components and save the readings as CSV or JSON. The built-in display and battery still work.
 
-![Windows-App für den LCR-TC1 mit Widerstandswert, Schaltzeichen, Pinbelegung und Messverlauf im Demo-Modus](docs/images/windows-app.png)
+[**Download the Windows app · x64**](https://github.com/janptn/LabBoard-TC1/releases/download/v1.1.0/LabBoard-TC1.exe) · [Firmware and checksums](https://github.com/janptn/LabBoard-TC1/releases/tag/v1.1.0) · [Board photos](docs/platine.md) · [Quick start](docs/english.md)
 
-*Die Abbildung zeigt den Demo-Modus. Die App lässt sich damit auch ohne umgebauten Tester ausprobieren.*
+![LabBoard TC1 in demo mode showing a resistor, its value, circuit symbol, test pins and measurement history](docs/images/windows-app.png)
 
-## Passt der Bluetooth-Umbau zu meinem Bauteiltester?
+*Try **Demo** to explore the app with sample readings before you modify any hardware. The app opens in English. Choose **Deutsch** in the header to switch languages at any time.*
 
-**„Multifunction Tester TCI“ oder „TC1“?** Auf dem [Gerätefoto in der Anleitung](https://dosya.motorobit.com/pdf/lcr-tc1.pdf#page=1) steht „Multi-function Tester - TC1“ mit der Ziffer **1**. Sie kann wie ein großes **I** aussehen. Auch unter der Bezeichnung **LCR-TC1** gibt es unterschiedliche Platinen. Vergleiche deshalb vor dem Umbau [deine Platine mit den Mikroskopfotos](docs/platine.md).
+## Will this Bluetooth mod work with my component tester?
 
-Getestet wurde die **blaue Platine mit LGT8F328P, 16-MHz-Quarz und fünfpoligem P1**.
+**Does your label look like “Multifunction Tester TCI”?** The [photo in the manual](https://dosya.motorobit.com/pdf/lcr-tc1.pdf#page=1) shows “Multi-function Tester - TC1”. The digit **1** can look like a capital **I**. Several different boards also share the name **LCR-TC1**. [Compare your board with the microscope photos](docs/platine.md) before you start.
+
+We tested one **blue board with an LGT8F328P, a 16 MHz crystal and a five-pin P1 connector**.
 
 > [!WARNING]
-> Das Flashen des Testers löscht die Originalsoftware und Kalibrierung. Für das Referenzgerät gibt es keinen gesicherten Rückweg. Mit der unveränderten Werksfirmware liefert die App keine Messwerte.
+> Flashing the tester erases the factory firmware and calibration. We have no verified way to restore the original software on our unit. The stock firmware cannot send readings to the app.
 
-| Vor dem Umbau | Eingebauter ESP32-C3 |
+| Before the mod | ESP32-C3 installed |
 |---|---|
-| [![Blaue TC1-Platine mit dem fünfpoligen Programmieranschluss P1](docs/images/tc1-platine.jpg)](docs/platine.md) | [![ESP32-C3 Super Mini im weißen Gehäuse des TC1 mit angeschlossenem Akku](docs/images/tc1-einbau.jpg)](docs/images/tc1-einbau-p1.jpg) |
+| [![Blue TC1 board with its five-pin P1 programming connector](docs/images/tc1-platine.jpg)](docs/platine.md) | [![ESP32-C3 Super Mini in the white TC1 case with the battery connected](docs/images/tc1-einbau.jpg)](docs/images/tc1-einbau-p1.jpg) |
 
-## Wie kommen die Messwerte vom TC1 auf den PC?
+## How does the TC1 send readings to the PC?
 
-Die Micro-USB-Buchse lädt bei diesem Gerät den Akku. Für die Datenübertragung zum PC brauchst du die [angepasste TC1-Firmware](docs/tester.md) und den [Bluetooth-Empfänger im Gehäuse](docs/c3.md).
+The Micro-USB socket on this board only supplies power and charges the battery. To send readings to the PC, you need the [modified TC1 firmware](docs/tester.md) and an [ESP32-C3 inside the case](docs/c3.md).
 
-Der entscheidende Anschluss ist **P1**. Während des Programmierens liegt am quadratischen Pad der Takt an. Nach der Startphase verwendet die angepasste Tester-Firmware dieselbe Leitung für die Messdaten. Der Super Mini hört über einen Spannungsteiler mit und sendet jedes Ergebnis als 20 Byte über Bluetooth LE.
+The key is **P1**. During programming, the square pad carries the clock signal. After startup, the modified firmware uses the same pad to send measurements. The Super Mini reads the signal through a voltage divider and forwards each result as a 20-byte Bluetooth LE packet.
 
-<p align="center"><a href="docs/platine.md"><img src="docs/images/tc1-p1.png" width="600" alt="Mikroskopaufnahme von P1. Die 5 steht links, das quadratische Pad ist rechts."></a></p>
+<p align="center"><a href="docs/platine.md"><img src="docs/images/tc1-p1.png" width="600" alt="Microscope photo of P1 with the 5 on the left and the square pad on the right."></a></p>
 
-## Was zeigt die LabBoard-TC1-App an?
+## What can I see in the Windows app?
 
-- Bauteil, Messwerte, Einheiten und belegte Prüfkontakte auf einen Blick. Für einzelne Widerstände, Kondensatoren, Spulen und einfache Dioden erscheint ein Schaltzeichen.
-- Umschalten zwischen Ω, kΩ und MΩ oder beispielsweise zwischen nF und µF. Bei Einzelwiderständen zeigt die App den nächsten E24-Wert und die prozentuale Abweichung.
-- Je nach Bauteil zusätzliche Werte wie ESR, Durchlassspannung oder Stromverstärkung. Die App bekommt die abgeschlossenen automatischen Bauteiltests. Spezialmenüs werden nicht gespiegelt.
-- Eine Messung im Verlauf anklicken, während neue Ergebnisse weiter eingehen. Die Messreihe lässt sich mit einer Notiz als CSV oder JSON lokal speichern.
+- Check the component type, values, units and test pins. A circuit symbol appears for single resistors, capacitors, inductors and simple diodes.
+- Switch between Ω, kΩ and MΩ or between nF and µF, for example. For a single resistor, the app shows the nearest E24 value and the percentage difference.
+- Depending on the component, see additional values such as ESR, forward voltage or current gain. The app receives completed automatic component tests. The tester’s separate tool menus stay on the device.
+- Select an earlier reading while new results keep arriving. Add a note and save the session locally as CSV or JSON.
 
-## Windows-App starten und den TC1 per Bluetooth verbinden
+## Connect the TC1 to Windows over Bluetooth
 
-1. [LabBoard-TC1.exe](https://github.com/janptn/LabBoard-TC1/releases/latest/download/LabBoard-TC1.exe) auf Windows 10 oder 11 **x64** herunterladen und öffnen. Zum Ausprobieren ohne Gerät **Demo** wählen. Die EXE ist nicht digital signiert. Prüfsummen liegen im [Release](https://github.com/janptn/LabBoard-TC1/releases/latest).
-2. Für den Empfang Bluetooth einschalten, andere TC1-Empfängerprogramme schließen und den umgebauten Tester starten. Die App verbindet sich automatisch mit dem ersten passenden Empfänger. Eine manuelle Kopplung entfällt.
-3. Sobald **Verbunden** erscheint, ein spannungsfreies Bauteil testen. **C3-Speicher** kennzeichnet den letzten gespeicherten Wert. Neue Messungen tragen die Empfangszeit.
+1. Download and run [LabBoard-TC1.exe](https://github.com/janptn/LabBoard-TC1/releases/download/v1.1.0/LabBoard-TC1.exe) on Windows 10 (version 2004 or later) or Windows 11 **x64**. Select **Demo** to try it without a device. The EXE is unsigned. The [release](https://github.com/janptn/LabBoard-TC1/releases/tag/v1.1.0) includes checksums.
+2. Enable Bluetooth, close any other TC1 receivers and turn on the modified tester. The app connects automatically to the first compatible receiver in range. No manual pairing is required.
+3. Once the app shows **Connected**, test an unpowered component. **C3 memory** marks a cached reading with an unknown measurement time. New readings show the time they reached the PC.
 
-Die App nutzt die [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), die auf vielen Windows-PCs vorhanden ist. Die Oberfläche und die Auswertung sind eingebettet. Es gibt kein Konto, keinen Cloud-Dienst und keine Installation von Python für die Mess-App. Eine andere LabBoard-Installation ist ebenfalls nicht erforderlich.
+The app uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), already present on many PCs. The interface and data processing run locally inside the app. You don’t need an account, a cloud service, Python or a separate LabBoard installation.
 
-## TC1-Firmware mit dem Arduino Uno flashen und den ESP32-C3 einbauen
+## Flash the TC1 with an Arduino Uno and install the ESP32-C3
 
-Benötigt werden ein passender TC1, ein klassischer Arduino Uno mit ATmega328P, ein ESP32-C3 Super Mini, dreimal 1 kΩ für den Programmer, je einmal 10 kΩ und 15 kΩ für die Datenleitung, dünne Leitungen und Isoliermaterial. Ein Multimeter und ein USB-Datenkabel helfen bei der Prüfung.
+You’ll need a compatible TC1, a classic Arduino Uno with an ATmega328P, an ESP32-C3 Super Mini, three 1 kΩ resistors for the programmer, one 10 kΩ and one 15 kΩ resistor for the data line, thin wire and insulation. Have a multimeter and a USB data cable ready.
 
-| Schritt | Anleitung |
+| Step | Guide |
 |---|---|
-| 1 · Modell bestimmen | [Fotos und Leiterbahnen vergleichen](docs/platine.md). Erst prüfen, dann löten. |
-| 2 · Quellen und Tester-HEX | [Quellcode v1.0.0](https://github.com/janptn/LabBoard-TC1/archive/refs/tags/v1.0.0.zip) entpacken. [StockSPI-Firmware](docs/tester.md) selbst bauen oder das geprüfte [Firmwarepaket](https://github.com/janptn/LabBoard-TC1/releases/download/v1.0.0/LabBoard-TC1-StockSPI-v1.0.0.zip) verwenden. |
-| 3 · Uno als Programmer | [Uno vorbereiten, P1 verdrahten und Kennung abfragen](docs/uno.md). Der Schreibvorgang braucht einen eigenen Befehl und die D2-Brücke. |
-| 4 · TC1 testen | [Display prüfen, kalibrieren und Einheiten wählen](docs/tester.md#3-starten-und-kalibrieren). |
-| 5 · Bluetooth einbauen | [C3 einzeln programmieren, Spannungsteiler aufbauen und Akkubetrieb prüfen](docs/c3.md). |
+| 1 · Identify your board | [Compare photos and traces](docs/platine.md) before soldering. |
+| 2 · Get the source and tester HEX | Extract the [v1.1.0 project](https://github.com/janptn/LabBoard-TC1/archive/refs/tags/v1.1.0.zip). [Build StockSPI](docs/tester.md) or use the [verified v1.0.0 firmware package](https://github.com/janptn/LabBoard-TC1/releases/download/v1.1.0/LabBoard-TC1-StockSPI-v1.0.0.zip). |
+| 3 · Use the Uno as a programmer | [Set up the Uno, wire P1 and read the chip ID](docs/uno.md). Writing requires a separate command and the D2 jumper. |
+| 4 · Test the TC1 | [Check the display, calibrate the tester and select units](docs/tester.md#3-start-and-calibrate-the-tester). |
+| 5 · Add Bluetooth | [Program the C3 separately, wire the voltage divider and check battery operation](docs/c3.md). |
 
 > [!IMPORTANT]
-> Vor dem Löten Akku und USB-Kabel abziehen. Beim Programmieren des TC1 den C3 samt Teiler abtrennen. Bei fester Verbindung von P1 „5“ zum 5V-Pin des Super Mini bleibt dessen USB-C-Buchse frei. Keine 5 V an GPIO4 oder 3V3 legen. Nur spannungsfreie Bauteile und entladene Kondensatoren testen.
+> Disconnect the battery and both USB cables before soldering. Disconnect the C3 and its voltage divider when programming the TC1. While P1 “5” is wired to the Super Mini’s 5V pin, leave its USB-C socket unplugged. Never apply 5 V to GPIO4 or 3V3. Only test unpowered components and discharged capacitors.
 
-## Was ist geprüft?
+## What have we tested?
 
-Am gezeigten Einzelgerät wurden alle 238 Flash-Seiten nach dem Schreiben verglichen. Getestet wurden außerdem die Anzeige mit C- und R-Auswahl, der Funkempfang am PC und unter Linux sowie der Akkubetrieb mit eingebautem C3. Die Windows-EXE hat eine neue Messung vom echten Gerät empfangen. Die Laufzeit und die Genauigkeit aller Messbereiche wurden nicht systematisch vermessen.
+On the unit shown here, we verified all 238 flash pages after programming. We tested the C and R menus, Bluetooth reception on Windows and Linux, and battery operation with the C3 installed. The Windows app received a fresh measurement from the device. We haven’t measured battery life or systematically checked accuracy across all ranges.
 
-[Windows-App selbst bauen](windows/README.md) · [Offenes Datenformat und Linux-Test](docs/protokoll.md) · [Tester-Quellen und Änderungen](firmware/tester/NOTICE.md)
+[Build the Windows app](windows/README.md) · [Open data format and Linux test](docs/protokoll.md) · [Tester source and changes](firmware/tester/NOTICE.md)
 
-## Herkunft und Lizenzen
+## Credits and licenses
 
-Die Messfunktionen beruhen auf der m-Firmware von Markus Reschke und dem [CompuKit-Port für den TC1](https://github.com/compukit007/CompuKit-TC1-m157). Der Uno-Generator nutzt lokal das [ISP-Beispiel von dbuezas/lgt8fx](https://github.com/dbuezas/lgt8fx). Vielen Dank an die Entwickler dieser Projekte.
+The measurement functions build on Markus Reschke’s m-firmware and the [CompuKit TC1 port](https://github.com/compukit007/CompuKit-TC1-m157). The Uno build uses the [dbuezas/lgt8fx ISP example](https://github.com/dbuezas/lgt8fx) locally. Thank you to the developers of these projects.
 
-- Eigene Windows-Anwendung und C3-Empfänger sowie eigener Begleitcode unter [MIT](LICENSE). Hinweise zum WebView2Loader unter [windows/licenses](windows/licenses).
-- Tester-Firmware samt abgeleiteten Änderungen unter [EUPL-1.2](firmware/tester/LICENSE). Das Firmwarepaket enthält den dazugehörigen Quellstand.
-- Die Originaldateien des Uno-ISP-Beispiels werden erst lokal beim Bauen bezogen. Sie sind von der MIT-Freigabe ausgenommen. [Herkunft und Details](docs/uno.md#herkunft-und-grenzen).
-- Fotos des Aufbaus und Mikroskopaufnahmen © 2026 janptn. Die MIT-Freigabe für den Code umfasst diese Fotos nicht.
+- The Windows app, C3 receiver and original supporting code use the [MIT license](LICENSE). See [windows/licenses](windows/licenses) for WebView2Loader notices.
+- The tester firmware and derivative changes use the [EUPL-1.2](firmware/tester/LICENSE). The firmware package includes the corresponding source.
+- The build downloads the original Uno ISP example files locally. The MIT grant excludes those files. See [credits and limitations](docs/uno.md#credits-and-limitations).
+- Build photos and microscope images © 2026 janptn. The MIT license for the code excludes these photos.

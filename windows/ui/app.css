@@ -26,7 +26,9 @@ button:hover:enabled,select:hover{border-color:var(--accent)}
 button:disabled{opacity:.42;cursor:default}
 .primary,#units button[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:transparent;font-weight:650}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
-#warning{border-radius:12px;padding:10px 15px;background:#ffc36315;color:#ffcd83}
+#warning,#preferenceError{border-radius:12px;padding:10px 15px;background:#ffc36315;color:#ffcd83}
+#language{padding:8px 10px}
+select option{background:#222431;color:var(--text)}
 .grid{flex:1;display:grid;grid-template-columns:1.37fr 1fr;gap:16px}
 section{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:clamp(16px,2.1vw,26px);display:flex;flex-direction:column}
 .reading{background:radial-gradient(ellipse at 98% -22%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 68%),var(--panel)}

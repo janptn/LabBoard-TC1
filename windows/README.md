@@ -1,47 +1,64 @@
-# LabBoard TC1 für Windows
+# LabBoard TC1 for Windows
 
-Die EXE ist eine kleine x64-Desktopanwendung für Windows 10 ab Version 2004 und Windows 11. Die Oberfläche läuft mit der lokalen WebView2 Runtime. C++/WinRT verbindet die Anwendung direkt mit dem GATT-Dienst des C3. Es wird kein Webserver gestartet. Für den Empfang braucht die App keine Administrationsrechte.
+English · [Deutsch](README.de.md)
 
-**Anwendung** · [EXE herunterladen](https://github.com/janptn/LabBoard-TC1/releases/latest/download/LabBoard-TC1.exe) und öffnen. Bluetooth aktivieren und genau einen umgebauten TC1 einschalten. **Trennen** gibt die Funkverbindung frei. Für **Demo** zuerst die aktuelle Messreihe sichern und leeren. Über **?** sind die Hilfe und die Lizenztexte erreichbar. Einträge im Verlauf zeigen die Uhrzeit des Empfangs am PC. Es werden bis zu 100 Einträge angezeigt und alle Einträge der Reihe bis zur Grenze von 10.000 exportiert.
+The app runs on x64 PCs with Windows 10 (version 2004 or later) or Windows 11. The local WebView2 Runtime displays the interface. C++/WinRT connects directly to the C3’s GATT service. The app runs without a web server or administrator privileges.
 
-**Speichern** · CSV ist eine UTF-8-Datei mit Semikolon als Feldtrenner, Dezimalkomma und Werten in Basiseinheiten. Die angezeigte Einheit kann davon abweichen. JSON bewahrt zusätzlich Prüfsummen, Rohdaten und die Herkunft jeder Messung. Die letzte im C3 gepufferte Messung wird als `read` gekennzeichnet. Die App speichert ausschließlich nach Wahl eines Dateinamens. Die WebView2 Runtime verwaltet ihr Profil in `%LOCALAPPDATA%\LabBoard-TC1\WebView`.
+## Choose a language and receive readings
 
-## Aus dem Quellcode bauen
+1. Download and run [LabBoard-TC1.exe v1.1.0](https://github.com/janptn/LabBoard-TC1/releases/download/v1.1.0/LabBoard-TC1.exe). The app opens in English the first time. Choose **Deutsch** or **English** in the header. The change takes effect immediately and preserves the connection, history, note, unit choices and selected reading.
+2. Enable Bluetooth and switch on just one [modified TC1](../README.md). The app connects automatically. Select **Disconnect** to release the Bluetooth connection. To try **Demo**, first save the current session and select **Clear**. Open **?** for help and licenses.
+3. **History** shows the time each reading reached the PC. **C3 memory** marks a cached reading with an unknown measurement time. Select an earlier reading to hold it on screen. **Show latest** returns to the newest result. The app displays up to 100 entries and exports the entire session of up to 10,000 readings.
 
-Benötigt werden Python 3.10 oder höher, Visual Studio 2022 oder neuer mit der Workload „Desktopentwicklung mit C++“, einem aktuellen Windows-10/11-SDK inklusive C++/WinRT und [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+The app saves your language choice in `%LOCALAPPDATA%\LabBoard-TC1\language.txt`. The WebView2 Runtime keeps its profile in `%LOCALAPPDATA%\LabBoard-TC1\WebView`. The language selector applies to the Windows app. Menus on the tester remain in English.
 
-Aus dem Hauptordner des Projekts ausführen.
+## Save a session
+
+Select CSV or JSON and click **Save …** before closing the app. The app only writes measurements to disk when you confirm a file name. System buttons in the file dialog follow your Windows language.
+
+| File format | Field separator | Decimal separator |
+|---|---|---|
+| CSV · English | Comma | Point |
+| CSV · Deutsch | Semicolon | Comma |
+
+CSV uses UTF-8 and stores readings in base units. The displayed unit may differ. JSON keeps the same structure in both languages and also includes the source and original 20-byte packet of each reading, including its CRC byte. Component names and error messages follow the selected language. The last reading cached on the C3 is marked `read`.
+
+## Build from source
+
+You’ll need Python 3.10 or later, Visual Studio 2022 or newer with the “Desktop development with C++” workload, a current Windows 10 or 11 SDK including C++/WinRT, and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+Run these commands from the project root.
 
 ```powershell
 python windows/build.py
 .\windows\build\LabBoard-TC1.exe --demo
 ```
 
-Der Builder lädt Microsoft.Web.WebView2 1.0.4443.33 von NuGet herunter und prüft das Paket per SHA-256. Er bindet den Loader statisch ein, bettet HTML, CSS, JavaScript und Lizenztexte ein und startet einen Selbsttest. Die einzige zur Weitergabe benötigte Datei ist `windows/build/LabBoard-TC1.exe`. Die WebView2 Runtime muss auf dem Zielgerät vorhanden sein. Das Ergebnis ist nicht digital signiert.
+The build script downloads Microsoft.Web.WebView2 1.0.4443.33 from NuGet and verifies its SHA-256 checksum. It links the loader statically, embeds HTML, CSS, JavaScript and license texts, and runs a self-test. You only need to distribute `windows/build/LabBoard-TC1.exe`. The target PC must have the WebView2 Runtime. The EXE is unsigned.
 
 ## Tests
 
 ```powershell
 $app = ".\windows\build\LabBoard-TC1.exe"
-(Start-Process -FilePath $app -ArgumentList "--self-test" -Wait -PassThru).ExitCode
+(Start-Process -FilePath $app -ArgumentList "--self-test" -WindowStyle Hidden -Wait -PassThru).ExitCode
 python -m pip install playwright
 python windows/test_ui.py
 ```
 
-Der Selbsttest prüft die eingebettete Oberfläche mit Beispieldaten. Der separate UI-Test nutzt einen lokal installierten Microsoft Edge und simuliert das Windows-Interface. Er prüft zusätzlich Datenexport, Schaltzeichen, Einheiten, Verlauf und fehlerhafte Telegramme.
+The self-test checks the embedded interface in both languages using sample readings. The separate UI test uses a local installation of Microsoft Edge and simulates the Windows host. It also checks language switching, exports, circuit symbols, units, history and malformed packets.
 
-Für die Hardwareprüfung zuerst andere Empfänger schließen. Während der folgenden zwei Minuten am echten Tester eine Messung auslösen.
+For a hardware test, close other receivers first. Within the next two minutes, use the modified tester to measure an unpowered component.
 
 ```powershell
-(Start-Process -FilePath $app -ArgumentList "--check-ble" -Wait -PassThru).ExitCode
+(Start-Process -FilePath $app -ArgumentList "--check-ble" -WindowStyle Hidden -Wait -PassThru).ExitCode
 ```
 
-| Rückgabewert | Bedeutung des Bluetooth-Tests |
+| Exit code | Bluetooth test result |
 |---|---|
-| 0 | Neue BLE-Meldung mit gültigem Datenformat und Prüfsumme empfangen |
-| 3 | Oberfläche konnte nicht initialisiert werden |
-| 6 | Nur gültigen Speicherwert erhalten |
-| 7 | Verbunden, kein gültiger Messwert |
-| 8 | Keine Verbindung innerhalb von zwei Minuten |
+| 0 | Received a new BLE notification with a valid format and checksum |
+| 3 | Could not initialize the interface |
+| 6 | Received only a valid cached reading |
+| 7 | Connected without receiving a valid reading |
+| 8 | No connection within two minutes |
 
-[Microsoft · WebView2 als einzelne EXE](https://learn.microsoft.com/en-us/microsoft-edge/webview2/how-to/static) · [SDK-Lizenz](licenses/WebView2-LICENSE.txt) · [Hinweise](licenses/WebView2-NOTICE.txt)
+[Microsoft · WebView2 in a single EXE](https://learn.microsoft.com/en-us/microsoft-edge/webview2/how-to/static) · [SDK license](licenses/WebView2-LICENSE.txt) · [Notices](licenses/WebView2-NOTICE.txt)

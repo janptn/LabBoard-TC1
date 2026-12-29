@@ -1,55 +1,59 @@
-# Messprotokoll v1
+# Measurement protocol v1
 
-Der ESP32-C3 empfängt pro abgeschlossenem automatischem Test einen binären Datensatz auf GPIO4 mit 9.600 Baud, 8N1. Der [Parser](../firmware/C3Receiver/Tc1Frame.h) prüft Länge, Signatur, Version und CRC. Bei ungültigen Daten verschiebt er das Empfangsfenster um ein Byte. Er sendet keine Befehle zum TC1.
+English · [Deutsch](protokoll.de.md)
 
-| Bluetooth LE | Wert |
+The ESP32-C3 receives one binary frame on GPIO4 after each completed automatic test at 9,600 baud, 8N1. The [parser](../firmware/C3Receiver/Tc1Frame.h) checks the length, signature, version and CRC. If a frame is invalid, the parser shifts its receive window by one byte. It sends no commands to the TC1.
+
+| Bluetooth LE | Value |
 |---|---|
 | Name | `LabBoard-TC1` |
-| Dienst | `46c1f400-6e86-4f5c-bf4d-6d3dcd19cd51` |
-| Merkmal | `46c1f401-6e86-4f5c-bf4d-6d3dcd19cd51` |
-| Zugriff | Read und Notify, maximal 20 Byte pro gültigem Ergebnis |
+| Service | `46c1f400-6e86-4f5c-bf4d-6d3dcd19cd51` |
+| Characteristic | `46c1f401-6e86-4f5c-bf4d-6d3dcd19cd51` |
+| Access | Read and Notify, up to 20 bytes per valid result |
 
-Zuerst Benachrichtigungen abonnieren, danach einmal lesen. Vor der ersten Messung ist das Merkmal leer. Der C3 speichert den letzten gültigen Datensatz bis zum Abschalten im RAM. Identische Messungen können nacheinander auftreten. Nach einem Neustart kann der Zähler wieder bei 1 beginnen. Das Gerät erfordert keine Kopplung. Andere Empfänger in Reichweite können die Messwerte lesen. Die App wählt den ersten passenden Dienst. Nur einen Tester in Reichweite einschalten.
+Subscribe to notifications first, then read the characteristic once. It is empty before the first measurement. The C3 keeps the last valid frame in RAM until it powers off. Consecutive readings can be identical. After a restart the sequence number may start at 1 again.
 
-## Telegramm
+The device requires no pairing. Other receivers within range can read the measurements. The app selects the first matching service, so keep only one tester powered on within range.
 
-| Byte ab 0 | Inhalt |
+## Frame layout
+
+| Byte offset (zero-based) | Contents |
 |---|---|
-| 0–2 | `54 43 01` in Hex, Kennung TC und Version |
-| 3 | Laufnummer modulo 256 |
-| 4–5 | Bauteiltyp, Zusatzflags |
-| 6–8 | Kontakte 1–3, 0 bedeutet unbelegt |
-| 9–12 | Erste Mantisse, Int32, Little Endian |
-| 13 | Erster Zehnerexponent, Int8 |
-| 14–17 | Zweite Mantisse, Int32, Little Endian |
-| 18 | Zweiter Zehnerexponent, Int8 |
-| 19 | CRC-8 über Byte 0–18, Polynom 0x07, Initialwert 0, MSB zuerst, keine Spiegelung oder Schlussverknüpfung |
+| 0–2 | `54 43 01` in hex, the TC signature and protocol version |
+| 3 | Sequence number modulo 256 |
+| 4–5 | Component type and additional flags |
+| 6–8 | Test contacts 1–3, with 0 for an unused contact |
+| 9–12 | First mantissa, signed 32-bit integer, little-endian |
+| 13 | First base-10 exponent, signed 8-bit integer |
+| 14–17 | Second mantissa, signed 32-bit integer, little-endian |
+| 18 | Second base-10 exponent, signed 8-bit integer |
+| 19 | CRC-8 over bytes 0–18, polynomial 0x07, initial value 0, MSB first, no reflection or final XOR |
 
-Jeder Wert ist Mantisse × 10 hoch Exponent. Exponent 127 kennzeichnet ein fehlendes Feld. Beispiel einer Messung am Prototyp mit 10.039 × 10⁻¹ Ω = 1.003,9 Ω zwischen 1 und 2.
+Each value equals the mantissa multiplied by 10 raised to the exponent. An exponent of 127 marks a missing field. The following frame from the prototype reports 10,039 × 10⁻¹ Ω = 1,003.9 Ω between contacts 1 and 2.
 
 ```text
 54 43 01 03 0A 00 01 02 00 37 27 00 00 FF 00 00 00 00 7F 37
 ```
 
-| Typ dezimal | Werte |
+| Type (decimal) | Values |
 |---|---|
-| 0 / 1 | Kein Bauteil / Messfehler |
-| 10 | Widerstand R₁ und optional R₂ in Ω, bei zwei Werten ist der zweite Kontakt gemeinsam |
-| 11 | Kapazität in F und optional ESR in Ω |
-| 12 | Wicklungswiderstand in Ω und Induktivität in H |
-| 20 / 21 | Durchlassspannung der ersten Diode bzw. Zenerspannung in V |
-| 30 | Bipolartransistor, hFE und Ube in V |
-| 31 | FET, Schwell- oder Abschnürspannung und optional Rds |
-| 32 / 33 / 34 | IGBT / Triac / Thyristor mit Schwell- oder Zündspannung |
+| 0 / 1 | No component / measurement error |
+| 10 | Resistance R₁ and optional R₂ in Ω. If both are present, the second contact is shared. |
+| 11 | Capacitance in F and optional ESR in Ω |
+| 12 | Winding resistance in Ω and inductance in H |
+| 20 / 21 | Forward voltage of the first diode / Zener voltage, in V |
+| 30 | Bipolar transistor, hFE and Ube in V |
+| 31 | FET, threshold or pinch-off voltage and optional Rds |
+| 32 / 33 / 34 | IGBT / triac / thyristor with threshold or trigger voltage |
 
-[Ausgabe in der Tester-Firmware](../firmware/tester/patches/tc1_frame.h) · [Decoder der Windows-App](../windows/ui/protocol.js)
+[Tester firmware output](../firmware/tester/patches/tc1_frame.h) · [Windows app decoder](../windows/ui/protocol.js)
 
-## Empfang unter Linux
+## Receive measurements on Linux
 
-Mit BlueZ, laufendem Bluetooth-Dienst und Python mit Bleak ist die Ausgabe auch im Terminal möglich. Unter Debian 13 genügen für den folgenden Empfängertest die Pakete `bluez` und `python3-bleak`. Schließe vorher andere TC1-Ansichten.
+You can also view readings in a terminal with BlueZ, a running Bluetooth service and Python with Bleak. On Debian 13, install `bluez` and `python3-bleak` for this receiver test. Close other TC1 viewers first.
 
 ```bash
 python3 firmware/C3Receiver/tests/ble_probe.py --seconds 60
 ```
 
-Das Skript meldet `read` für den Speicher und `notify` für Meldungen. Bei BlueZ kann ein Lesevorgang zusätzlich eine gleichlautende Meldung erzeugen. Das Skript ist eine Diagnosehilfe und zeigt beide Ereignisse. Eine neue Messung am TC1 bestätigt den Empfang.
+The script reports `read` for the stored result and `notify` for notifications. With BlueZ, a read may trigger a notification with the same contents. This diagnostic script shows both events. Run a fresh measurement on the TC1 to confirm reception.

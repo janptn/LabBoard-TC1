@@ -6,24 +6,47 @@ const send=message=>host?.postMessage(message)
 const rows=[]
 const choices={'Ω':[['Ω',0],['kΩ',3],['MΩ',6]],F:[['pF',-12],['nF',-9],['µF',-6],['mF',-3],['F',0]],
  H:[['µH',-6],['mH',-3],['H',0]],V:[['mV',-3],['V',0]]}
-const roles={20:['Anode','Kathode'],30:['Basis','Kollektor','Emitter'],31:['Gate','Drain','Source'],
- 32:['Gate','Kollektor','Emitter'],33:['Gate','MT2','MT1'],34:['Gate','Anode','Kathode']}
-const descriptions={demo:'Demo · Beispieldaten',search:'Suche läuft',connecting:'Verbinde …',live:'Verbunden',retry:'Neuer Versuch …',
- unavailable:'Bluetooth prüfen',config:'Adresse prüfen',incompatible:'Empfänger nicht kompatibel',
- paused:'Getrennt',offline:'Dienst nicht erreichbar'}
+const roles={20:['anode','cathode'],30:['base','collector','emitter'],31:['Gate','Drain','Source'],
+ 32:['Gate','collector','emitter'],33:['Gate','MT2','MT1'],34:['Gate','anode','cathode']}
+const states=new Set(['search','connecting','live','retry','unavailable','config','incompatible','offline'])
+let saveResult=''
+function showSaveResult(status){
+ saveResult=status
+ $('msg').textContent=status==='ok'?(snapshot.length===1?tr('savedOne'):snapshot.length+' '+tr('savedMany')):
+  !status||status==='cancel'?'':tr('saveError')
+}
+function packet(hex){return decodeTC1(Uint8Array.from(hex.match(/../g),s=>parseInt(s,16)))}
+function clock(at){return at.toLocaleTimeString(locale(),{hourCycle:'h23'})}
+function setLanguage(code,persist=false){
+ language=code==='de'?'de':'en'
+ translatePage()
+ // Keep the selected row, the underlying measurements and the BLE session intact.
+ for(const row of rows){
+  row.result=packet(row.hex)
+  row.clock=clock(new Date(row.received))
+ }
+ connection(state)
+ showSaveResult(saveResult)
+ draw()
+ if(persist){
+  $('preferenceError').hidden=true
+  send('language '+language)
+ }
+}
+$('language').onchange=e=>setLanguage(e.target.value,true)
 let demo=false,online=false,state='search',selected=null,unsaved=false,saving=false,radioTest=false
 function element(tag,text){
  const node=document.createElement(tag)
  node.textContent=text
  return node
 }
-function canReplace(){return !unsaved||confirm('Messreihe ohne Speichern verwerfen?')}
+function canReplace(){return !unsaved||confirm(tr('discard'))}
 function preferred(unit){return units.get(unit)||'Auto'}
 function display(value,auto=false){
  const choice=!auto&&choices[value.unit]?.find(([u])=>u===preferred(value.unit))
  if(!choice)return tc1Value({...value,label:''})
  const number=Number(value.mantissa+'e'+(value.exponent-choice[1]))
- return number.toLocaleString('de-DE',{maximumSignificantDigits:9,useGrouping:false})+' '+choice[0]
+ return number.toLocaleString(locale(),{maximumSignificantDigits:9,useGrouping:false})+' '+choice[0]
 }
 function primary(r){
  return r?.values?.find(v=>v.label==='L')||r?.values?.[0]
@@ -35,30 +58,21 @@ function setButtons(){
  $('toggle').disabled=saving
  $('demo').hidden=demo
  $('status').classList.toggle('demo',demo)
- $('toggle').textContent=online?'Trennen':'Verbinden'
+ $('toggle').textContent=tr(online?'disconnect':'connect')
 }
 function connection(next){
  state=next
- $('status').textContent=descriptions[next]||'Suche läuft'
+ $('status').textContent=tr(next)
  $('status').classList.toggle('live',next==='live')
  setButtons()
  hint()
 }
 function hint(){
  const row=selected||rows.at(-1)
- const help={
-  retry:'TC1 einschalten und andere Bluetooth-Empfänger trennen. Die App versucht es erneut.',
-  demo:'Simulierte Messreihe. Für echte Messwerte „Verbinden“ wählen.',
-  unavailable:'Windows-Bluetooth prüfen und den TC1 einschalten. Für einen Test ohne Gerät „Demo“ wählen.',
-  paused:'Empfang angehalten. Die Messreihe bleibt bis zum Schließen erhalten.',
-  connecting:'Die App verbindet sich mit dem Empfänger.',
-  search:'Den C3 einschalten. Die App sucht automatisch nach LabBoard-TC1.'
- }
- $('hint').textContent=help[state]||(selected?'Die Anzeige ist angehalten. Neue Messungen laufen weiter in den Verlauf.':
-  row?.source==='read'?'Der C3 hat diesen Wert gespeichert. Der Messzeitpunkt ist unbekannt.':
-  row?.result.error?'Die Daten waren unvollständig oder fehlerhaft. Bitte erneut messen.':
-  !row||row.result.type===0?'Bauteil einlegen und die Starttaste am TC1 drücken.':
-  'Zum Vergleichen eine Messung im Verlauf auswählen.')
+ const key='hint_'+state
+ $('hint').textContent=tr(Object.hasOwn(messages,key)?key:selected?'hint_selected':
+  row?.source==='read'?'hint_read':row?.result.error?'hint_error':
+  !row||row.result.type===0?'hint_empty':'hint_compare')
 }
 function showUnits(v){
  const box=$('units')
@@ -83,9 +97,9 @@ function standard(r,v){
  const power=Math.floor(Math.log10(ohm))-1
  const nearest=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91,100]
  .map(n=>n*10**power).reduce((a,b)=>Math.abs(a-ohm)<=Math.abs(b-ohm)?a:b)
- const diff=((ohm/nearest-1)*100).toLocaleString('de-DE',{signDisplay:'exceptZero',maximumFractionDigits:2})
- out.append('Nächster E24-Wert  ',element('strong',display({mantissa:Math.round(nearest/10**power),exponent:power,unit:'Ω'},true)),
-  '  ·  Abweichung  ',element('strong',diff+' %'))
+ const diff=((ohm/nearest-1)*100).toLocaleString(locale(),{signDisplay:'exceptZero',maximumFractionDigits:2})
+ out.append(tr('e24')+'  ',element('strong',display({mantissa:Math.round(nearest/10**power),exponent:power,unit:'Ω'},true)),
+  '  ·  '+tr('deviation')+'  ',element('strong',diff+' %'))
 }
 function schematic(r){
  const svg=$('circuit')
@@ -124,15 +138,16 @@ function pins(r){
   const i=r?.pins?.indexOf(n)??-1
   const pin=document.createElement('div')
   pin.className=i<0?'':'used'
-  pin.append(element('b',n),i<0?'–':roles[r.type]?.[i]||(r.type===10&&r.pins[2]&&i===1?'Gemeinsam':'Belegt'))
+  const role=i<0?'–':roles[r.type]?.[i]||(r.type===10&&r.pins[2]&&i===1?'common':'used')
+  pin.append(element('b',n),Object.hasOwn(messages,role)?tr(role):role)
   $('pins').append(pin)
  }
 }
 function draw(){
  const row=selected||rows.at(-1), r=row?.result, v=primary(r)
- $('source').textContent=row?[(row.source==='read'?'C3-Speicher':row.clock),r.sequence!=null?'#'+r.sequence:'',selected?'Gehalten':''].filter(Boolean).join('  ·  '):'Bereit für Messung'
+ $('source').textContent=row?[(row.source==='read'?tr('memory'):row.clock),r.sequence!=null?'#'+r.sequence:'',selected?tr('held'):''].filter(Boolean).join('  ·  '):tr('ready')
  $('follow').hidden=!selected
- $('component').textContent=r?.name||r?.error||'Bauteiltester'
+ $('component').textContent=r?.name||r?.error||tr('tester')
  const [number,unit]=v?display(v).split(' '):['–']
  $('mainValue').replaceChildren(number)
  if(unit)$('mainValue').append(element('small',unit))
@@ -145,17 +160,17 @@ function draw(){
  $('count').textContent=rows.length
  const list=$('list'), prev=list.scrollTop
  list.replaceChildren()
- if(!rows.length)list.append(element('p','Hier erscheinen deine Messungen.'))
+ if(!rows.length)list.append(element('p',tr('empty')))
  for(const item of rows.slice(-100).reverse()){
   const b=document.createElement('button')
   b.setAttribute('aria-pressed',String(item===row))
   const value=primary(item.result)
   b.append(element('b',item.result.name||item.result.error),element('strong',value?display(value):''),
-   element('small',[item.source==='read'?'C3-Speicher':item.clock,item.result.pinout?'Pins '+item.result.pinout:''].filter(Boolean).join('  ·  ')))
+   element('small',[item.source==='read'?tr('memory'):item.clock,item.result.pinout?'Pins '+item.result.pinout:''].filter(Boolean).join('  ·  ')))
   b.onclick=()=>{selected=item===selected?null:item;draw()}
   list.append(b)
  }
- if(rows.length>100)list.append(element('p','Letzte 100 Einträge. Der Export enthält die gesamte Messreihe.'))
+ if(rows.length>100)list.append(element('p',tr('recent')))
  list.scrollTop=selected?prev:0
  setButtons()
  hint()
@@ -165,24 +180,25 @@ $('clear').onclick=()=>{
  if(!canReplace())return
  selected=null;rows.length=0;unsaved=false
  if(demo){demo=false;connection('paused')}
- $('note').value='';$('msg').textContent='';$('warning').hidden=true
+ $('note').value='';showSaveResult('');$('warning').hidden=true
  draw()
 }
-$('note').oninput=()=>{unsaved=!demo&&(!!rows.length||!!$('note').value);$('msg').textContent=''}
+$('note').oninput=()=>{unsaved=!demo&&(!!rows.length||!!$('note').value);showSaveResult('')}
 function csv(){
  const quote=s=>'"'+String(s??'').replaceAll('"','""')+'"'
- const header=['Empfangen','Quelle','Nr.','Bauteil','Pins','Größe 1','Wert 1','Einheit 1','Größe 2','Wert 2','Einheit 2','Hex','Notiz']
+ const fields=n=>['quantity','value','unit'].map(key=>tr(key)+' '+n)
+ const header=[tr('received'),tr('source'),tr('sequence'),tr('component'),'Pins',...fields(1),...fields(2),'Hex',tr('csvNote')]
  const note=$('note').value.replace(/^(\s*[=+@-])/,"'$1")
- const columns=v=>v?[v.label,String(Number(v.mantissa+'e'+v.exponent)).replace('.',','),v.unit]:['','','']
- const lines=rows.map(({source,received,result:r,hex})=>[received,source==='read'?'C3-Speicher':source==='demo'?'Demo':'Live',
+ const columns=v=>v?[v.label,String(Number(v.mantissa+'e'+v.exponent)).replace('.',language==='de'?',':'.'),v.unit]:['','','']
+ const lines=rows.map(({source,received,result:r,hex})=>[received,source==='read'?tr('memory'):source==='demo'?'Demo':'Live',
   r.sequence,r.name||r.error,r.pinout,...columns(r.values?.[0]),...columns(r.values?.[1]),hex,note])
- return '\ufeff'+[header,...lines].map(row=>row.map(quote).join(';')).join('\r\n')+'\r\n'
+ return '\ufeff'+[header,...lines].map(row=>row.map(quote).join(language==='de'?';':',')).join('\r\n')+'\r\n'
 }
 
 
 let snapshot
 function serialized(ext){
- return ext==='csv'?csv():JSON.stringify({transport:demo?'demo':'ble',source:demo?'Beispiel':'LabBoard-TC1',
+ return ext==='csv'?csv():JSON.stringify({transport:demo?'demo':'ble',source:demo?'Demo':'LabBoard-TC1',
   note:$('note').value,saved:new Date().toISOString(),timeline:rows},null,2)
 }
 $('save').onclick=()=>{
@@ -204,13 +220,12 @@ $('save').onclick=()=>{
 function add(hex,source,at=new Date()){
  if(!/^[a-f\d]{40}$/i.test(hex)||rows.length>=10000)return
  if(source==='read'&&hex===rows.at(-1)?.hex)return
- const result=decodeTC1(Uint8Array.from(hex.match(/../g),s=>parseInt(s,16)))
- rows.push({source,hex,result,received:at.toISOString(),clock:at.toLocaleTimeString('de-DE')})
- if(source==='notify'){unsaved=true;$('msg').textContent=''}
+ const result=packet(hex)
+ rows.push({source,hex,result,received:at.toISOString(),clock:clock(at)})
+ if(source==='notify'){unsaved=true;showSaveResult('')}
  if(rows.length>=10000){
   stop()
   $('warning').hidden=false
-  $('warning').textContent='10.000 Einträge erreicht. Bitte zuerst die Reihe sichern und dann leeren.'
  }
  draw()
 }
@@ -235,27 +250,32 @@ function samples(){
  examples.forEach((packet,i)=>add(packet,'demo',new Date(2026,0,1,14,32,8+i*12)))
 }
 function onMessage(text){
- const [kind,payload]=text.split(' ')
+ const [kind,payload,code]=text.split(' ')
  if(kind==='ready'){
+  setLanguage(code)
   if(payload==='demo'||payload==='test'){
    samples()
    if(payload==='test'){
-    const ok=rows.length===5&&rows.every(row=>!row.result.error)&&$('mainValue').textContent==='1,0039kΩ'
+    const english=language==='en'&&$('mainValue').textContent==='1.0039kΩ'
+     &&$('component').textContent==='Resistor'&&csv().includes('1003.9')
+    setLanguage('de')
+    const ok=english&&rows.length===5&&rows.every(row=>!row.result.error)&&$('mainValue').textContent==='1,0039kΩ'
      &&$('pins').querySelectorAll('.used').length===2&&JSON.parse(serialized('json')).timeline.length===5
-     &&csv().includes('Widerstand')
+     &&$('component').textContent==='Widerstand'&&csv().includes('1003,9')
     send(ok?'test-ok':'test-failed')
    }
   }else{radioTest=payload==='check';start()}
+ }else if(kind==='language-error'){
+  $('preferenceError').hidden=false
  }else if(kind==='close'){
   if(!saving&&canReplace())send('quit')
  }else if(kind==='saved'){
   saving=false
   if(payload==='ok')unsaved=!demo&&(snapshot.length!==rows.length||snapshot.note!==$('note').value)
-  $('msg').textContent=payload==='ok'?snapshot.length+(snapshot.length===1?' Eintrag gespeichert.':' Einträge gespeichert.'):
-   payload==='cancel'?'':'Datei konnte nicht gespeichert werden.'
+  showSaveResult(payload)
   setButtons()
  }else if(online&&!demo){
-  if(kind==='state'&&payload in descriptions&&payload!=='paused')connection(payload)
+  if(kind==='state'&&states.has(payload))connection(payload)
   if(kind==='read'||kind==='notify'){
    add(payload,kind)
    if(radioTest&&rows.length&&!rows.at(-1).result.error)send('checked '+kind)
@@ -268,9 +288,9 @@ $('demo').onclick=samples
 $('toggle').onclick=()=>online?stop():start()
 if(host){
  host.addEventListener('message',e=>onMessage(e.data))
- draw()
  send('ready')
 }else{
+ setLanguage('en')
  samples()
  $('toggle').hidden=true
 }
