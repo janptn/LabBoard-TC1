@@ -1,4 +1,4 @@
-# Die blaue TC1-Platine unter dem Mikroskop
+# LCR-TC1 mit LGT8F328P – P1-Pinbelegung und Mikroskopfotos
 
 Die ersten Fotos zeigen den verwendeten Tester vor dem Umbau. Unter dem Namen TC1 gibt es mehrere Platinen. Vergleiche zuerst die Position von P1, den Controller U1 und die Leiterbahnen. Ein Klick auf die Fotos öffnet die volle Auflösung.
 

@@ -1,4 +1,4 @@
-# Den TC1 mit dem Arduino Uno programmieren
+# TC1-Firmware mit dem Arduino Uno auf den LGT8F328P flashen
 
 **Dieser Umbau löscht die Werksfirmware, einen eventuell vorhandenen Bootloader und die Kalibrierung des TC1.** Für das getestete Gerät gibt es kein Backup der gesperrten Werkssoftware. Die Kennungsabfrage in Schritt 3 ändert den Flash nicht. Wer den Originalzustand behalten möchte, hört dort auf.
 

@@ -1,12 +1,14 @@
-# LabBoard TC1 · English quick start
+# LCR-TC1 Multifunction Tester – Bluetooth LE mod and Windows app
 
-This project turns a specific blue LGT8F328P TC1 into a battery-powered Bluetooth LE component tester. The ESP32-C3 Super Mini fits inside the original case. The standalone Windows app has a German interface. The tester firmware uses English.
+**LabBoard TC1** adds Bluetooth LE to the **Multi-Function Tester TC1**. An ESP32-C3 Super Mini inside the original case sends component values and pin assignments to a standalone Windows app. Compare readings, change units and export a measurement series as CSV or JSON. The app has a German interface. The tester firmware uses English.
+
+**Does the label look like “Multifunction Tester TCI”?** The last character in TC1 is the digit 1. Check the [PCB photos and P1 pinout](platine.md) before flashing. This guide covers the blue LGT8F328P board with a 16 MHz crystal and a five-pin P1 header.
 
 1. Download [LabBoard-TC1.exe](https://github.com/janptn/LabBoard-TC1/releases/latest/download/LabBoard-TC1.exe) for Windows 10/11 x64. The app uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). No Python installation is needed for the app. It is unsigned. Checksums are included with the [release](https://github.com/janptn/LabBoard-TC1/releases/latest).
 2. Try **Demo** before modifying any hardware. For real readings, close other receivers, enable Bluetooth and turn on the modified TC1. **Verbunden** means connected. **C3-Speicher** marks a cached reading with an unknown measurement time.
 3. Start a test on the TC1. Tap an earlier entry in **Verlauf** to hold it while receiving new readings. **Speichern** exports your session to CSV or JSON.
 
-## Hardware
+## LCR-TC1 firmware, Arduino Uno programmer and ESP32-C3 wiring
 
 **The stock firmware does not send measurements.** Compare [both sides of the connector and the microscope photos](platine.md) with your own board. There are several incompatible TC1 revisions. Writing the new tester firmware erases the original program and calibration. There is no verified way back to the factory image on our sample.
 
